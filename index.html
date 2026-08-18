@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>2D Survival World</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    user-select:none;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#111;
+    font-family:Arial,sans-serif;
+}
+
+canvas{
+    display:block;
+    width:100%;
+    height:100%;
+    image-rendering:pixelated;
+    cursor:crosshair;
+}
+
+#menu{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    background:
+        linear-gradient(#18242dcc,#07100ee8),
+        repeating-linear-gradient(
+            0deg,
+            #00000011 0px,
+            #00000011 2px,
+            transparent 2px,
+            transparent 4px
+        );
+    color:white;
+    z-index:10;
+}
+
+#menu h1{
+    font-size:64px;
+    letter-spacing:4px;
+    text-shadow:5px 5px #000;
+    margin-bottom:10px;
+}
+
+#menu p{
+    color:#bbb;
+    margin-bottom:35px;
+}
+
+button{
+    width:280px;
+    padding:15px;
+    margin:7px;
+    border:2px solid #555;
+    background:#303030;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    box-shadow:inset 0 0 0 2px #111;
+}
+
+button:hover{
+    background:#4b4b4b;
+}
+
+#loading{
+    position:fixed;
+    inset:0;
+    z-index:20;
+    background:#111;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+}
+
+#loadingText{
+    font-size:22px;
+    margin-bottom:20px;
+}
+
+#loadingBar{
+    width:400px;
+    max-width:80%;
+    height:22px;
+    border:2px solid #777;
+}
+
+#loadingFill{
+    height:100%;
+    width:0%;
+    background:#ddd;
+}
+
+#hud{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:5;
+    color:white;
+    text-shadow:2px 2px #000;
+}
+
+#stats{
+    position:absolute;
+    left:15px;
+    top:15px;
+    font-size:18px;
+    line-height:28px;
+}
+
+#day{
+    position:absolute;
+    top:15px;
+    right:20px;
+    font-size:20px;
+}
+
+#hotbar{
+    position:absolute;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    gap:3px;
+}
+
+.slot{
+    width:52px;
+    height:52px;
+    background:#222d;
+    border:2px solid #777;
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:26px;
+}
+
+.slot.selected{
+    border:3px solid white;
+}
+
+.slot span{
+    position:absolute;
+    right:3px;
+    bottom:0;
+    font-size:13px;
+}
+
+#crosshair{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    font-size:25px;
+}
+
+#pause{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#0009;
+    z-index:15;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    color:white;
+}
+
+#pause h2{
+    font-size:48px;
+    margin-bottom:25px;
+}
+
+#inventory{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:12;
+    background:#0009;
+    align-items:center;
+    justify-content:center;
+}
+
+#inventoryBox{
+    width:620px;
+    max-width:90%;
+    padding:25px;
+    background:#282828;
+    border:4px solid #555;
+    color:white;
+}
+
+#inventoryGrid{
+    display:grid;
+    grid-template-columns:repeat(9,1fr);
+    gap:5px;
+    margin-top:15px;
+}
+
+.invslot{
+    height:52px;
+    background:#151515;
+    border:2px solid #555;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:25px;
+    position:relative;
+}
+
+.invslot small{
+    position:absolute;
+    bottom:1px;
+    right:3px;
+}
+
+#death{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#300c;
+    z-index:20;
+    color:white;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+}
+
+#death h2{
+    font-size:60px;
+    text-shadow:4px 4px #000;
+}
+
+#message{
+    position:absolute;
+    left:50%;
+    top:25%;
+    transform:translateX(-50%);
+    font-size:22px;
+    color:white;
+    text-shadow:2px 2px #000;
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+    <div id="loadingText">Loading World...</div>
+    <div id="loadingBar">
+        <div id="loadingFill"></div>
+    </div>
+</div>
+
+<canvas id="game"></canvas>
+
+<div id="menu">
+    <h1>2D SURVIVAL</h1>
+    <p>Original 2D sandbox survival game</p>
+    <button onclick="newWorld()">NEW WORLD</button>
+    <button onclick="loadWorld()">LOAD WORLD</button>
+</div>
+
+<div id="hud">
+    <div id="stats"></div>
+    <div id="day"></div>
+    <div id="crosshair">+</div>
+    <div id="message"></div>
+    <div id="hotbar"></div>
+</div>
+
+<div id="pause">
+    <h2>PAUSED</h2>
+    <button onclick="resumeGame()">RESUME</button>
+    <button onclick="saveAndQuit()">SAVE & QUIT</button>
+    <button onclick="saveGame()">SAVE WORLD</button>
+</div>
+
+<div id="inventory">
+    <div id="inventoryBox">
+        <h2>INVENTORY</h2>
+        <div id="inventoryGrid"></div>
+        <p style="margin-top:15px;color:#aaa">
+            Press E to close
+        </p>
+    </div>
+</div>
+
+<div id="death">
+    <h2>YOU DIED</h2>
+    <button onclick="respawn()">RESPAWN</button>
+    <button onclick="location.reload()">TITLE SCREEN</button>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CANVAS
+========================================================= */
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let W=innerWidth;
+let H=innerHeight;
+
+function resize(){
+    W=innerWidth;
+    H=innerHeight;
+    canvas.width=W;
+    canvas.height=H;
+}
+
+addEventListener("resize",resize);
+resize();
+
+/* =========================================================
+   CONSTANTS
+========================================================= */
+
+const TILE=32;
+const WORLD_WIDTH=1000;
+const WORLD_HEIGHT=150;
+
+const DAY_LENGTH=600000; // 10 minutes
+
+let gameRunning=false;
+let paused=false;
+let inventoryOpen=false;
+
+let world=[];
+let mobs=[];
+let particles=[];
+
+let camera={
+    x:0,
+    y:0
+};
+
+let gameTime=0;
+let lastTime=performance.now();
+
+let selected=0;
+
+/* =========================================================
+   BLOCKS
+========================================================= */
+
+const BLOCKS={
+    air:{solid:false,color:"transparent",hardness:0},
+    grass:{solid:true,color:"#4c9a3d",hardness:300},
+    dirt:{solid:true,color:"#795331",hardness:300},
+    stone:{solid:true,color:"#777",hardness:1500},
+    sand:{solid:true,color:"#d8c17a",hardness:300},
+    wood:{solid:true,color:"#82552e",hardness:800},
+    leaves:{solid:true,color:"#32783b",hardness:150},
+    coal:{solid:true,color:"#3c3c3c",hardness:1800},
+    iron:{solid:true,color:"#b7a89b",hardness:1800},
+    gold:{solid:true,color:"#e1c44d",hardness:1800},
+    diamond:{solid:true,color:"#55e4dc",hardness:2200},
+    obsidian:{solid:true,color:"#252039",hardness:5000}
+};
+
+const blockList=[
+    "dirt",
+    "stone",
+    "wood",
+    "sand",
+    "leaves",
+    "coal",
+    "iron",
+    "gold",
+    "diamond",
+    "obsidian"
+];
+
+/* =========================================================
+   INVENTORY
+========================================================= */
+
+let inventory={};
+
+for(const id of blockList){
+    inventory[id]=0;
+}
+
+inventory.dirt=32;
+inventory.wood=16;
+inventory.stone=16;
+
+function addItem(id,count=1){
+    inventory[id]=(inventory[id]||0)+count;
+}
+
+function removeItem(id,count=1){
+    if((inventory[id]||0)<count)return false;
+
+    inventory[id]-=count;
+    return true;
+}
+
+/* =========================================================
+   PLAYER
+========================================================= */
+
+const player={
+    x:WORLD_WIDTH*TILE/2,
+    y:0,
+
+    vx:0,
+    vy:0,
+
+    width:22,
+    height:30,
+
+    speed:190,
+    jump:470,
+
+    health:20,
+    maxHealth:20,
+
+    hunger:20,
+    maxHunger:20,
+
+    xp:0,
+    level:0,
+
+    onGround:false,
+
+    spawnX:WORLD_WIDTH*TILE/2,
+    spawnY:0
+};
+
+/* =========================================================
+   WORLD GENERATION
+========================================================= */
+
+function hash(x){
+    x=Math.sin(x*12.9898)*43758.5453;
+    return x-Math.floor(x);
+}
+
+function noise(x){
+    const i=Math.floor(x);
+    const f=x-i;
+
+    const a=hash(i);
+    const b=hash(i+1);
+
+    const t=f*f*(3-2*f);
+
+    return a+(b-a)*t;
+}
+
+function terrainHeight(x){
+
+    let n=0;
+
+    n+=noise(x*0.008)*28;
+    n+=noise(x*0.025)*10;
+    n+=noise(x*0.06)*4;
+
+    return Math.floor(55+n);
+}
+
+function biomeAt(x){
+
+    const n=noise(x*0.003);
+
+    if(n<0.18)return"desert";
+    if(n<0.32)return"forest";
+    if(n<0.46)return"plains";
+    if(n<0.62)return"taiga";
+    if(n<0.78)return"mountain";
+    return"plains";
+}
+
+function generateWorld(){
+
+    world=[];
+
+    for(let x=0;x<WORLD_WIDTH;x++){
+
+        const surface=terrainHeight(x);
+        const biome=biomeAt(x);
+
+        world[x]=[];
+
+        for(let y=0;y<WORLD_HEIGHT;y++){
+
+            let block="air";
+
+            if(y===0){
+                block="obsidian";
+            }
+            else if(y>surface+8){
+                block="stone";
+            }
+            else if(y>surface){
+                block="dirt";
+            }
+            else if(y===surface){
+
+                if(biome==="desert")
+                    block="sand";
+                else
+                    block="grass";
+            }
+
+            world[x][y]=block;
+        }
+
+        /* Trees */
+
+        if(
+            (biome==="forest"||biome==="taiga") &&
+            hash(x*2.1)>.92 &&
+            x>5 &&
+            x<WORLD_WIDTH-5
+        ){
+
+            for(let t=1;t<=4;t++){
+
+                if(surface-t>=0)
+                    world[x][surface-t]="wood";
+            }
+
+            for(let dx=-2;dx<=2;dx++){
+                for(let dy=-6;dy<=-3;dy++){
+
+                    const xx=x+dx;
+                    const yy=surface+dy;
+
+                    if(
+                        xx>=0 &&
+                        xx<WORLD_WIDTH &&
+                        yy>=0
+                    ){
+                        world[xx][yy]="leaves";
+                    }
+                }
+            }
+        }
+
+        /* Ores */
+
+        for(let y=surface+5;y<WORLD_HEIGHT-3;y++){
+
+            const r=hash(x*1000+y);
+
+            if(r>.992)
+                world[x][y]="diamond";
+            else if(r>.975)
+                world[x][y]="gold";
+            else if(r>.94)
+                world[x][y]="iron";
+            else if(r>.91)
+                world[x][y]="coal";
+        }
+    }
+
+    /* Spawn */
+
+    const sx=Math.floor(WORLD_WIDTH/2);
+    const sy=findGround(sx);
+
+    player.x=sx*TILE;
+    player.y=(sy-2)*TILE;
+
+    player.spawnX=player.x;
+    player.spawnY=player.y;
+}
+
+function findGround(x){
+
+    for(let y=1;y<WORLD_HEIGHT;y++){
+
+        if(
+            world[x] &&
+            world[x][y] &&
+            BLOCKS[world[x][y]].solid
+        ){
+            return y;
+        }
+    }
+
+    return 50;
+}
+
+/* =========================================================
+   WORLD ACCESS
+========================================================= */
+
+function getBlock(x,y){
+
+    if(x<0||x>=WORLD_WIDTH||y<0||y>=WORLD_HEIGHT)
+        return"stone";
+
+    return world[x][y];
+}
+
+function setBlock(x,y,id){
+
+    if(x<0||x>=WORLD_WIDTH||y<0||y>=WORLD_HEIGHT)
+        return;
+
+    world[x][y]=id;
+}
+
+/* =========================================================
+   INPUT
+========================================================= */
+
+const keys={};
+
+addEventListener("keydown",e=>{
+
+    keys[e.key.toLowerCase()]=true;
+
+    if(e.key==="Escape"){
+
+        if(inventoryOpen){
+            toggleInventory();
+            return;
+        }
+
+        togglePause();
+    }
+
+    if(e.key.toLowerCase()==="e"){
+        toggleInventory();
+    }
+
+    if(e.key>="1"&&e.key<="9"){
+        selected=Number(e.key)-1;
+        updateHotbar();
+    }
+});
+
+addEventListener("keyup",e=>{
+    keys[e.key.toLowerCase()]=false;
+});
+
+let mouseX=0;
+let mouseY=0;
+
+canvas.addEventListener("mousemove",e=>{
+    mouseX=e.clientX;
+    mouseY=e.clientY;
+});
+
+canvas.addEventListener("mousedown",e=>{
+
+    if(!gameRunning||paused||inventoryOpen)
+        return;
+
+    const wx=Math.floor((mouseX+camera.x)/TILE);
+    const wy=Math.floor((mouseY+camera.y)/TILE);
+
+    const px=player.x/TILE;
+    const py=player.y/TILE;
+
+    const distance=Math.hypot(wx-px,wy-py);
+
+    if(distance>6)return;
+
+    if(e.button===0){
+        breakBlock(wx,wy);
+    }
+
+    if(e.button===2){
+        placeBlock(wx,wy);
+    }
+});
+
+canvas.addEventListener("contextmenu",e=>{
+    e.preventDefault();
+});
+
+/* =========================================================
+   BREAK BLOCK
+========================================================= */
+
+function breakBlock(x,y){
+
+    const id=getBlock(x,y);
+
+    if(id==="air")return;
+
+    setBlock(x,y,"air");
+
+    if(id!=="grass"&&id!=="leaves"){
+        addItem(id,1);
+    }
+
+    createParticles(
+        x*TILE+TILE/2,
+        y*TILE+TILE/2,
+        BLOCKS[id].color,
+        8
+    );
+
+    player.xp++;
+
+    if(player.xp>=10){
+        player.xp=0;
+        player.level++;
+        showMessage("LEVEL UP!");
+    }
+
+    updateHotbar();
+}
+
+/* =========================================================
+   PLACE BLOCK
+========================================================= */
+
+function placeBlock(x,y){
+
+    if(getBlock(x,y)!=="air")return;
+
+    const id=blockList[selected];
+
+    if(!removeItem(id,1))return;
+
+    const bx=x*TILE;
+    const by=y*TILE;
+
+    if(
+        player.x<bx+TILE &&
+        player.x+player.width>bx &&
+        player.y<by+TILE &&
+        player.y+player.height>by
+    ){
+        addItem(id,1);
+        return;
+    }
+
+    setBlock(x,y,id);
+
+    updateHotbar();
+}
+
+/* =========================================================
+   COLLISION
+========================================================= */
+
+function solidAtPixel(px,py){
+
+    const x=Math.floor(px/TILE);
+    const y=Math.floor(py/TILE);
+
+    return BLOCKS[getBlock(x,y)].solid;
+}
+
+function collisionBox(x,y,w,h){
+
+    const left=Math.floor(x/TILE);
+    const right=Math.floor((x+w)/TILE);
+
+    const top=Math.floor(y/TILE);
+    const bottom=Math.floor((y+h)/TILE);
+
+    for(let yy=top;yy<=bottom;yy++){
+        for(let xx=left;xx<=right;xx++){
+
+            if(BLOCKS[getBlock(xx,yy)].solid)
+                return true;
+        }
+    }
+
+    return false;
+}
+
+/* =========================================================
+   PLAYER PHYSICS
+========================================================= */
+
+function updatePlayer(dt){
+
+    player.vx=0;
+
+    if(keys["a"]||keys["arrowleft"])
+        player.vx=-player.speed;
+
+    if(keys["d"]||keys["arrowright"])
+        player.vx=player.speed;
+
+    if(
+        (keys[" "]||keys["w"]||keys["arrowup"]) &&
+        player.onGround
+    ){
+        player.vy=-player.jump;
+        player.onGround=false;
+    }
+
+    player.vy+=1000*dt;
+
+    /* Horizontal */
+
+    const nx=player.x+player.vx*dt;
+
+    if(!collisionBox(nx,player.y,player.width,player.height)){
+        player.x=nx;
+    }
+
+    /* Vertical */
+
+    const ny=player.y+player.vy*dt;
+
+    if(!collisionBox(player.x,ny,player.width,player.height)){
+
+        player.y=ny;
+        player.onGround=false;
+
+    }else{
+
+        if(player.vy>0)
+            player.onGround=true;
+
+        player.vy=0;
+    }
+
+    /* Fall death */
+
+    if(player.y>WORLD_HEIGHT*TILE+300){
+        damagePlayer(20);
+    }
+
+    /* Hunger */
+
+    if(Math.random()<dt*0.015){
+        player.hunger=Math.max(0,player.hunger-1);
+    }
+
+    if(player.hunger<=0){
+        if(Math.random()<dt*2){
+            damagePlayer(1);
+        }
+    }
+
+    if(
+        player.hunger>=18 &&
+        player.health<player.maxHealth &&
+        Math.random()<dt*.5
+    ){
+        player.health++;
+    }
+}
+
+/* =========================================================
+   MOBS
+========================================================= */
+
+function spawnZombie(){
+
+    const side=Math.random()<.5?-1:1;
+
+    const x=Math.floor(player.x/TILE)+side*(15+Math.random()*20);
+
+    if(x<2||x>=WORLD_WIDTH-2)return;
+
+    const y=findGround(x);
+
+    mobs.push({
+        type:"zombie",
+        x:x*TILE,
+        y:(y-2)*TILE,
+        vx:0,
+        vy:0,
+        width:22,
+        height:30,
+        health:20,
+        maxHealth:20,
+        attackCooldown:0
+    });
+}
+
+function updateMobs(dt){
+
+    if(Math.random()<dt*.08 && mobs.length<15){
+        spawnZombie();
+    }
+
+    for(let i=mobs.length-1;i>=0;i--){
+
+        const m=mobs[i];
+
+        const dx=player.x-m.x;
+
+        if(Math.abs(dx)<500){
+
+            m.vx=Math.sign(dx)*55;
+
+            if(
+                Math.abs(dx)<40 &&
+                Math.abs(player.y-m.y)<45
+            ){
+
+                m.attackCooldown-=dt;
+
+                if(m.attackCooldown<=0){
+
+                    damagePlayer(2);
+                    m.attackCooldown=1.2;
+                }
+            }
+        }else{
+            m.vx=0;
+        }
+
+        m.vy+=1000*dt;
+
+        const nx=m.x+m.vx*dt;
+
+        if(!collisionBox(nx,m.y,m.width,m.height)){
+            m.x=nx;
+        }
+
+        const ny=m.y+m.vy*dt;
+
+        if(!collisionBox(m.x,ny,m.width,m.height)){
+            m.y=ny;
+        }else{
+            m.vy=0;
+        }
+
+        if(m.health<=0){
+            mobs.splice(i,1);
+            player.xp+=3;
+            createParticles(m.x,m.y,"#4caf50",12);
+        }
+    }
+}
+
+/* =========================================================
+   COMBAT
+========================================================= */
+
+function damagePlayer(amount){
+
+    player.health-=amount;
+
+    if(player.health<=0){
+
+        player.health=0;
+        gameRunning=false;
+
+        document.getElementById("death").style.display="flex";
+    }
+}
+
+/* =========================================================
+   MOUSE ATTACK
+========================================================= */
+
+canvas.addEventListener("click",()=>{
+
+    if(!gameRunning||paused||inventoryOpen)return;
+
+    const wx=(mouseX+camera.x)/TILE;
+    const wy=(mouseY+camera.y)/TILE;
+
+    for(let i=mobs.length-1;i>=0;i--){
+
+        const m=mobs[i];
+
+        if(
+            wx*TILE>m.x &&
+            wx*TILE<m.x+m.width &&
+            wy*TILE>m.y &&
+            wy*TILE<m.y+m.height
+        ){
+
+            const d=Math.hypot(
+                player.x-m.x,
+                player.y-m.y
+            );
+
+            if(d<70){
+
+                m.health-=5;
+
+                createParticles(
+                    m.x,
+                    m.y,
+                    "#e44",
+                    5
+                );
+
+                return;
+            }
+        }
+    }
+});
+
+/* =========================================================
+   PARTICLES
+========================================================= */
+
+function createParticles(x,y,color,count){
+
+    for(let i=0;i<count;i++){
+
+        particles.push({
+            x,
+            y,
+            vx:(Math.random()-.5)*100,
+            vy:(Math.random()-.5)*100,
+            life:.5,
+            color
+        });
+    }
+}
+
+function updateParticles(dt){
+
+    for(let i=particles.length-1;i>=0;i--){
+
+        const p=particles[i];
+
+        p.x+=p.vx*dt;
+        p.y+=p.vy*dt;
+
+        p.vy+=300*dt;
+        p.life-=dt;
+
+        if(p.life<=0)
+            particles.splice(i,1);
+    }
+}
+
+/* =========================================================
+   DAY / NIGHT
+========================================================= */
+
+function updateTime(dt){
+
+    gameTime+=dt*1000;
+
+    if(gameTime>=DAY_LENGTH){
+        gameTime-=DAY_LENGTH;
+    }
+}
+
+function getDay(){
+
+    return Math.floor(
+        totalWorldTime/DAY_LENGTH
+    )+1;
+}
+
+let totalWorldTime=0;
+
+function updateDay(dt){
+
+    totalWorldTime+=dt*1000;
+}
+
+function getLight(){
+
+    const cycle=(totalWorldTime%DAY_LENGTH)/DAY_LENGTH;
+
+    const sun=Math.sin(cycle*Math.PI*2-Math.PI/2);
+
+    return Math.max(.12,(sun+1)/2);
+}
+
+/* =========================================================
+   CAMERA
+========================================================= */
+
+function updateCamera(){
+
+    camera.x=
+        player.x-
+        W/2+
+        player.width/2;
+
+    camera.y=
+        player.y-
+        H/2+
+        player.height/2;
+
+    camera.x=Math.max(
+        0,
+        Math.min(
+            camera.x,
+            WORLD_WIDTH*TILE-W
+        )
+    );
+
+    camera.y=Math.max(
+        0,
+        Math.min(
+            camera.y,
+            WORLD_HEIGHT*TILE-H
+        )
+    );
+}
+
+/* =========================================================
+   RENDER
+========================================================= */
+
+function render(){
+
+    const light=getLight();
+
+    ctx.clearRect(0,0,W,H);
+
+    /* sky */
+
+    const r=Math.floor(20+80*light);
+    const g=Math.floor(30+110*light);
+    const b=Math.floor(50+150*light);
+
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.fillRect(0,0,W,H);
+
+    const startX=Math.floor(camera.x/TILE)-1;
+    const endX=Math.ceil((camera.x+W)/TILE)+1;
+
+    const startY=Math.floor(camera.y/TILE)-1;
+    const endY=Math.ceil((camera.y+H)/TILE)+1;
+
+    for(let x=startX;x<=endX;x++){
+
+        if(x<0||x>=WORLD_WIDTH)continue;
+
+        for(let y=startY;y<=endY;y++){
+
+            if(y<0||y>=WORLD_HEIGHT)continue;
+
+            const id=world[x][y];
+
+            if(id==="air")continue;
+
+            const block=BLOCKS[id];
+
+            ctx.fillStyle=block.color;
+
+            ctx.fillRect(
+                x*TILE-camera.x,
+                y*TILE-camera.y,
+                TILE,
+                TILE
+            );
+
+            /* pixel outline */
+
+            ctx.strokeStyle="#0004";
+            ctx.strokeRect(
+                x*TILE-camera.x,
+                y*TILE-camera.y,
+                TILE,
+                TILE
+            );
+        }
+    }
+
+    /* mobs */
+
+    for(const m of mobs){
+
+        ctx.fillStyle="#4d8c42";
+
+        ctx.fillRect(
+            m.x-camera.x,
+            m.y-camera.y,
+            m.width,
+            m.height
+        );
+
+        ctx.fillStyle="#111";
+
+        ctx.fillRect(
+            m.x-camera.x+4,
+            m.y-camera.y+7,
+            5,5
+        );
+
+        ctx.fillRect(
+            m.x-camera.x+14,
+            m.y-camera.y+7,
+            5,5
+        );
+
+        /* HP */
+
+        ctx.fillStyle="#300";
+
+        ctx.fillRect(
+            m.x-camera.x,
+            m.y-camera.y-7,
+            m.width,
+            4
+        );
+
+        ctx.fillStyle="#e33";
+
+        ctx.fillRect(
+            m.x-camera.x,
+            m.y-camera.y-7,
+            m.width*(m.health/m.maxHealth),
+            4
+        );
+    }
+
+    /* player */
+
+    ctx.fillStyle="#4b78d1";
+
+    ctx.fillRect(
+        player.x-camera.x,
+        player.y-camera.y,
+        player.width,
+        player.height
+    );
+
+    ctx.fillStyle="#ffd0a0";
+
+    ctx.fillRect(
+        player.x-camera.x+4,
+        player.y-camera.y+2,
+        14,
+        12
+    );
+
+    /* particles */
+
+    for(const p of particles){
+
+        ctx.globalAlpha=Math.max(0,p.life*2);
+
+        ctx.fillStyle=p.color;
+
+        ctx.fillRect(
+            p.x-camera.x,
+            p.y-camera.y,
+            4,
+            4
+        );
+
+        ctx.globalAlpha=1;
+    }
+
+    /* night overlay */
+
+    const darkness=1-light;
+
+    ctx.fillStyle=`rgba(0,0,30,${darkness*.65})`;
+
+    ctx.fillRect(0,0,W,H);
+}
+
+/* =========================================================
+   HUD
+========================================================= */
+
+function updateHUD(){
+
+    document.getElementById("stats").innerHTML=
+        `❤️ ${player.health}/${player.maxHealth}<br>`+
+        `🍖 ${player.hunger}/${player.maxHunger}<br>`+
+        `⭐ Level ${player.level} XP ${player.xp}/10`;
+
+    document.getElementById("day").textContent=
+        `DAY ${getDay()}`;
+
+    updateHotbar();
+}
+
+function updateHotbar(){
+
+    const bar=document.getElementById("hotbar");
+
+    bar.innerHTML="";
+
+    for(let i=0;i<9;i++){
+
+        const id=blockList[i];
+
+        const slot=document.createElement("div");
+
+        slot.className=
+            "slot"+(i===selected?" selected":"");
+
+        slot.textContent=
+            id==="dirt"?"🟫":
+            id==="stone"?"⬜":
+            id==="wood"?"🪵":
+            id==="sand"?"🟨":
+            id==="leaves"?"🌿":
+            id==="coal"?"⚫":
+            id==="iron"?"◽":
+            id==="gold"?"🟡":
+            id==="diamond"?"💎":
+            "⬛";
+
+        const count=document.createElement("span");
+
+        count.textContent=
+            inventory[id]||0;
+
+        slot.appendChild(count);
+
+        bar.appendChild(slot);
+    }
+}
+
+/* =========================================================
+   INVENTORY UI
+========================================================= */
+
+function toggleInventory(){
+
+    inventoryOpen=!inventoryOpen;
+
+    document.getElementById("inventory").style.display=
+        inventoryOpen?"flex":"none";
+
+    if(inventoryOpen)
+        renderInventory();
+}
+
+function renderInventory(){
+
+    const grid=
+        document.getElementById("inventoryGrid");
+
+    grid.innerHTML="";
+
+    for(const id of blockList){
+
+        const slot=
+            document.createElement("div");
+
+        slot.className="invslot";
+
+        slot.textContent=
+            id.charAt(0).toUpperCase()+id.slice(1);
+
+        const count=
+            document.createElement("small");
+
+        count.textContent=
+            inventory[id]||0;
+
+        slot.appendChild(count);
+
+        grid.appendChild(slot);
+    }
+}
+
+/* =========================================================
+   PAUSE
+========================================================= */
+
+function togglePause(){
+
+    if(!gameRunning)return;
+
+    paused=!paused;
+
+    document.getElementById("pause").style.display=
+        paused?"flex":"none";
+}
+
+function resumeGame(){
+
+    paused=false;
+
+    document.getElementById("pause").style.display="none";
+}
+
+function saveAndQuit(){
+
+    saveGame();
+
+    paused=false;
+    gameRunning=false;
+
+    document.getElementById("pause").style.display="none";
+    document.getElementById("menu").style.display="flex";
+}
+
+function saveGame(){
+
+    const data={
+        world,
+        mobs,
+        player:{
+            x:player.x,
+            y:player.y,
+            health:player.health,
+            hunger:player.hunger,
+            xp:player.xp,
+            level:player.level,
+            spawnX:player.spawnX,
+            spawnY:player.spawnY
+        },
+        inventory,
+        selected,
+        totalWorldTime
+    };
+
+    try{
+
+        localStorage.setItem(
+            "2D_SURVIVAL_WORLD",
+            JSON.stringify(data)
+        );
+
+        showMessage("WORLD SAVED");
+
+    }catch(e){
+
+        console.error(e);
+        showMessage("SAVE FAILED");
+    }
+}
+
+function loadWorld(){
+
+    const raw=
+        localStorage.getItem(
+            "2D_SURVIVAL_WORLD"
+        );
+
+    if(!raw){
+
+        showMessage("NO SAVED WORLD");
+        return;
+    }
+
+    try{
+
+        const data=JSON.parse(raw);
+
+        world=data.world;
+        mobs=data.mobs||[];
+
+        Object.assign(
+            player,
+            data.player
+        );
+
+        inventory=data.inventory;
+        selected=data.selected||0;
+        totalWorldTime=data.totalWorldTime||0;
+
+        startGame();
+
+    }catch(e){
+
+        console.error(e);
+        showMessage("SAVE DATA CORRUPTED");
+    }
+}
+
+/* =========================================================
+   NEW WORLD
+========================================================= */
+
+function newWorld(){
+
+    document.getElementById("menu").style.display="none";
+    document.getElementById("loading").style.display="flex";
+
+    let progress=0;
+
+    const interval=setInterval(()=>{
+
+        progress+=10;
+
+        document.getElementById("loadingFill")
+            .style.width=progress+"%";
+
+        if(progress===20)
+            document.getElementById("loadingText")
+                .textContent="Generating Terrain...";
+
+        if(progress===50)
+            document.getElementById("loadingText")
+                .textContent="Generating Biomes...";
+
+        if(progress===80)
+            document.getElementById("loadingText")
+                .textContent="Preparing Spawn...";
+
+        if(progress>=100){
+
+            clearInterval(interval);
+
+            generateWorld();
+
+            mobs=[];
+            particles=[];
+
+            for(const id of blockList)
+                inventory[id]=0;
+
+            inventory.dirt=32;
+            inventory.wood=16;
+            inventory.stone=16;
+
+            player.health=20;
+            player.hunger=20;
+            player.xp=0;
+            player.level=0;
+
+            totalWorldTime=0;
+
+            startGame();
+        }
+
+    },100);
+}
+
+/* =========================================================
+   START GAME
+========================================================= */
+
+function startGame(){
+
+    document.getElementById("loading").style.display="none";
+    document.getElementById("menu").style.display="none";
+    document.getElementById("death").style.display="none";
+
+    gameRunning=true;
+    paused=false;
+
+    lastTime=performance.now();
+
+    requestAnimationFrame(gameLoop);
+}
+
+/* =========================================================
+   RESPawn
+========================================================= */
+
+function respawn(){
+
+    player.health=20;
+    player.hunger=20;
+
+    player.x=player.spawnX;
+    player.y=player.spawnY;
+
+    mobs=[];
+
+    document.getElementById("death").style.display="none";
+
+    gameRunning=true;
+}
+
+/* =========================================================
+   MESSAGE
+========================================================= */
+
+let messageTimer=0;
+
+function showMessage(text){
+
+    const el=document.getElementById("message");
+
+    el.textContent=text;
+
+    messageTimer=2;
+}
+
+/* =========================================================
+   GAME LOOP
+========================================================= */
+
+function gameLoop(now){
+
+    if(!gameRunning)
+        return;
+
+    let dt=(now-lastTime)/1000;
+
+    lastTime=now;
+
+    if(dt>.1)
+        dt=.1;
+
+    if(!paused&&!inventoryOpen){
+
+        updatePlayer(dt);
+        updateMobs(dt);
+        updateParticles(dt);
+        updateDay(dt);
+        updateCamera();
+
+        messageTimer-=dt;
+
+        if(messageTimer<=0)
+            document.getElementById("message").textContent="";
+    }
+
+    updateHUD();
+    render();
+
+    requestAnimationFrame(gameLoop);
+}
+
+/* =========================================================
+   AUTO SAVE
+========================================================= */
+
+setInterval(()=>{
+
+    if(gameRunning&&!paused){
+        saveGame();
+    }
+
+},30000);
+
+/* =========================================================
+   PAGE EXIT
+========================================================= */
+
+addEventListener("beforeunload",()=>{
+
+    if(gameRunning){
+        saveGame();
+    }
+});
+
+/* =========================================================
+   INITIAL LOADING
+========================================================= */
+
+setTimeout(()=>{
+
+    document.getElementById("loading").style.display="none";
+
+},1000);
+
+</script>
+</body>
+</html>
