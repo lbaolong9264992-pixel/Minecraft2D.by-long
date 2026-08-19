@@ -3,2841 +3,398 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Minecraft 2D - V4</title>
-
+<title>Minecraft 2D V5</title>
 <style>
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-    user-select:none;
-}
-
-html,body{
-    width:100%;
-    height:100%;
-    overflow:hidden;
-    background:#111;
-    font-family:Arial,sans-serif;
-}
-
-canvas{
-    position:fixed;
-    inset:0;
-    width:100%;
-    height:100%;
-    image-rendering:pixelated;
-}
-
-.screen{
-    position:fixed;
-    inset:0;
-    z-index:100;
-}
-
-#title{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background:
-        linear-gradient(
-            #79b9e8 0%,
-            #9bd5ff 45%,
-            #507d45 45%,
-            #314d2c 100%
-        );
-}
-
-.titleCloud{
-    position:absolute;
-    width:180px;
-    height:32px;
-    background:#ffffffaa;
-    border-radius:5px;
-}
-
-.c1{top:18%;left:10%}
-.c2{top:27%;right:14%}
-.c3{top:12%;right:32%}
-
-.titleMountain{
-    position:absolute;
-    bottom:40%;
-    width:0;
-    height:0;
-    border-left:180px solid transparent;
-    border-right:180px solid transparent;
-    border-bottom:180px solid #536b70;
-}
-
-.m1{left:2%}
-.m2{right:0;border-bottom-color:#43575d}
-
-.titlePanel{
-    position:relative;
-    z-index:5;
-    width:min(470px,90vw);
-    margin-top:-40px;
-    text-align:center;
-}
-
-.logo{
-    font-size:clamp(42px,8vw,82px);
-    font-weight:1000;
-    color:#fff;
-    letter-spacing:2px;
-    text-shadow:
-        0 5px #777,
-        0 8px #222,
-        5px 9px #111;
-    margin-bottom:45px;
-}
-
-.subtitle{
-    color:#fff;
-    font-size:15px;
-    margin-top:-38px;
-    margin-bottom:20px;
-    text-shadow:2px 2px #222;
-}
-
-.button{
-    width:100%;
-    height:58px;
-    margin:5px 0;
-    border:3px solid #888;
-    border-top-color:#ccc;
-    border-left-color:#ccc;
-    border-right-color:#222;
-    border-bottom-color:#222;
-    background:linear-gradient(#666,#414141);
-    color:#fff;
-    font-weight:bold;
-    font-size:18px;
-    text-shadow:2px 2px #111;
-    cursor:pointer;
-}
-
-.button:hover{
-    filter:brightness(1.25);
-}
-
-#version{
-    position:absolute;
-    bottom:12px;
-    right:12px;
-    color:#fff;
-    text-shadow:2px 2px #000;
-    font-size:12px;
-}
-
-#loading{
-    display:none;
-    align-items:center;
-    justify-content:center;
-    flex-direction:column;
-    background:#111820;
-    color:white;
-}
-
-.loadingLogo{
-    font-size:45px;
-    font-weight:bold;
-    text-shadow:4px 4px #000;
-}
-
-.loadingText{
-    margin:18px;
-    color:#bbb;
-}
-
-.loadingBar{
-    width:min(450px,80vw);
-    height:18px;
-    border:2px solid #777;
-    background:#222;
-}
-
-#loadingFill{
-    width:0%;
-    height:100%;
-    background:#70b84a;
-}
-
-#hud{
-    position:fixed;
-    inset:0;
-    z-index:20;
-    pointer-events:none;
-    color:#fff;
-    text-shadow:2px 2px #000;
-}
-
-#stats{
-    position:absolute;
-    left:12px;
-    top:12px;
-    line-height:22px;
-}
-
-#info{
-    position:absolute;
-    right:12px;
-    top:12px;
-    text-align:right;
-    line-height:21px;
-}
-
-#message{
-    position:absolute;
-    top:30%;
-    left:50%;
-    transform:translateX(-50%);
-    font-size:22px;
-}
-
-#hotbar{
-    position:absolute;
-    left:50%;
-    bottom:12px;
-    transform:translateX(-50%);
-    display:flex;
-    gap:3px;
-}
-
-.slot{
-    width:50px;
-    height:50px;
-    border:2px solid #555;
-    background:#222c;
-    position:relative;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-}
-
-.slot.selected{
-    border:3px solid #fff;
-    box-shadow:0 0 8px #fff;
-}
-
-.slot span{
-    position:absolute;
-    right:3px;
-    bottom:1px;
-    font-size:12px;
-}
-
-#pause,
-#death{
-    display:none;
-    align-items:center;
-    justify-content:center;
-    flex-direction:column;
-    background:#000b;
-    color:#fff;
-    z-index:200;
-}
-
-.overlayTitle{
-    font-size:50px;
-    font-weight:bold;
-    text-shadow:4px 4px #000;
-    margin-bottom:20px;
-}
-
-.overlayButton{
-    width:280px;
-    height:48px;
-    margin:5px;
-    background:#444;
-    border:2px solid #888;
-    color:white;
-    font-size:17px;
-}
-
-#mobile{
-    display:none;
-    position:fixed;
-    inset:0;
-    z-index:30;
-    pointer-events:none;
-}
-
-.mButton{
-    position:absolute;
-    width:62px;
-    height:62px;
-    border:2px solid #aaa;
-    border-radius:10px;
-    background:#2229;
-    color:white;
-    font-size:25px;
-    pointer-events:auto;
-}
-
-#ml{left:15px;bottom:80px}
-#mr{left:85px;bottom:80px}
-#mjump{right:18px;bottom:80px}
-
-@media(max-width:700px){
-    #mobile{display:block}
-    .slot{
-        width:40px;
-        height:40px;
-    }
-}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#111;font-family:Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.screen{position:fixed;inset:0;z-index:100}
+#title{display:flex;align-items:center;justify-content:center;background:linear-gradient(#79b9e8 0 45%,#507d45 45% 100%)}
+.panel{width:min(500px,90vw);text-align:center}
+.logo{font-size:clamp(42px,8vw,80px);font-weight:1000;color:white;text-shadow:0 5px #777,0 8px #222;margin-bottom:35px}
+.btn{width:100%;height:55px;margin:5px;background:linear-gradient(#666,#3d3d3d);border:3px solid #888;border-top-color:#ccc;border-left-color:#ccc;color:#fff;font-size:17px;font-weight:bold;text-shadow:2px 2px #111;cursor:pointer}
+#loading{display:none;align-items:center;justify-content:center;flex-direction:column;background:#111820;color:#fff}
+.bar{width:min(450px,80vw);height:18px;border:2px solid #777;background:#222}.fill{height:100%;width:0;background:#70b84a}
+#hud{position:fixed;inset:0;z-index:20;color:#fff;text-shadow:2px 2px #000;pointer-events:none}
+#stats{position:absolute;left:12px;top:12px;line-height:21px}
+#info{position:absolute;right:12px;top:12px;text-align:right;line-height:21px}
+#message{position:absolute;top:28%;left:50%;transform:translateX(-50%);font-size:22px}
+#hotbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:3px}
+.slot{width:48px;height:48px;border:2px solid #666;background:#222c;position:relative;display:flex;align-items:center;justify-content:center}.slot.sel{border:3px solid #fff;box-shadow:0 0 8px #fff}.slot small{position:absolute;right:3px;bottom:1px;font-size:12px}
+#pause,#death,#inventory,#chest{display:none;align-items:center;justify-content:center;flex-direction:column;background:#000b;color:#fff;z-index:200}
+.overlay{width:min(720px,94vw);max-height:90vh;background:#202020;border:4px solid #777;padding:18px;overflow:auto}
+h2{text-align:center;margin-bottom:15px}
+.obtn{width:280px;height:45px;margin:5px;background:#444;border:2px solid #888;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(9,48px);gap:3px;justify-content:center}.invslot{width:48px;height:48px;background:#111;border:2px solid #555;position:relative;display:flex;align-items:center;justify-content:center}.invslot.sel{border-color:#fff}.invslot small{position:absolute;right:2px;bottom:0}
+#craft{margin:15px auto;display:grid;grid-template-columns:repeat(2,48px);gap:3px;width:max-content}
+#craftOut{margin:auto;width:48px;height:48px;background:#111;border:2px solid #888}
+#mobile{display:none;position:fixed;inset:0;z-index:30;pointer-events:none}.mb{position:absolute;width:60px;height:60px;background:#2229;border:2px solid #aaa;border-radius:9px;color:#fff;font-size:24px;pointer-events:auto}.ml{left:12px;bottom:75px}.mr{left:80px;bottom:75px}.mj{right:15px;bottom:75px}
+@media(max-width:700px){#mobile{display:block}.slot,.invslot{width:40px;height:40px}.grid{grid-template-columns:repeat(9,40px)}}
 </style>
 </head>
-
 <body>
 
 <div id="title" class="screen">
-
-    <div class="titleCloud c1"></div>
-    <div class="titleCloud c2"></div>
-    <div class="titleCloud c3"></div>
-
-    <div class="titleMountain m1"></div>
-    <div class="titleMountain m2"></div>
-
-    <div class="titlePanel">
-
-        <div class="logo">
-            MINECRAFT 2D
-        </div>
-
-        <div class="subtitle">
-            SURVIVAL EDITION • V4
-        </div>
-
-        <button class="button" onclick="newWorld()">
-            CREATE NEW WORLD
-        </button>
-
-        <button class="button" onclick="loadWorld()">
-            LOAD WORLD
-        </button>
-
-        <button class="button" onclick="deleteWorld()">
-            DELETE WORLD
-        </button>
-
-    </div>
-
-    <div id="version">
-        V4 • SURVIVAL ONLY
-    </div>
+  <div class="panel">
+    <div class="logo">MINECRAFT 2D</div>
+    <button class="btn" onclick="newWorld()">CREATE NEW WORLD</button>
+    <button class="btn" onclick="loadWorld()">LOAD WORLD</button>
+    <button class="btn" onclick="deleteWorld()">DELETE WORLD</button>
+    <div style="color:white;margin-top:15px;text-shadow:2px 2px #000">V5 • SURVIVAL ONLY</div>
+  </div>
 </div>
-
 
 <div id="loading" class="screen">
-
-    <div class="loadingLogo">
-        MINECRAFT 2D
-    </div>
-
-    <div class="loadingText" id="loadingText">
-        Creating world...
-    </div>
-
-    <div class="loadingBar">
-        <div id="loadingFill"></div>
-    </div>
-
+  <b style="font-size:42px;text-shadow:4px 4px #000">MINECRAFT 2D</b>
+  <div id="loadText" style="margin:15px">Generating world...</div>
+  <div class="bar"><div id="loadFill" class="fill"></div></div>
 </div>
-
 
 <canvas id="game"></canvas>
 
-
 <div id="hud">
-
-    <div id="stats"></div>
-
-    <div id="info"></div>
-
-    <div id="message"></div>
-
-    <div id="hotbar"></div>
-
+  <div id="stats"></div><div id="info"></div><div id="message"></div><div id="hotbar"></div>
 </div>
-
 
 <div id="pause" class="screen">
-
-    <div class="overlayTitle">
-        GAME PAUSED
-    </div>
-
-    <button class="overlayButton" onclick="resumeGame()">
-        RESUME
-    </button>
-
-    <button class="overlayButton" onclick="saveGame()">
-        SAVE WORLD
-    </button>
-
-    <button class="overlayButton" onclick="saveQuit()">
-        SAVE & QUIT
-    </button>
-
+  <div class="overlay"><h2>GAME PAUSED</h2>
+    <button class="obtn" onclick="resume()">RESUME</button>
+    <button class="obtn" onclick="saveGame()">SAVE WORLD</button>
+    <button class="obtn" onclick="saveQuit()">SAVE & QUIT</button>
+  </div>
 </div>
-
 
 <div id="death" class="screen">
-
-    <div class="overlayTitle">
-        YOU DIED
-    </div>
-
-    <button class="overlayButton" onclick="respawn()">
-        RESPAWN
-    </button>
-
-    <button class="overlayButton" onclick="saveQuit()">
-        TITLE SCREEN
-    </button>
-
+  <div class="overlay"><h2>YOU DIED</h2>
+    <button class="obtn" onclick="respawn()">RESPAWN</button>
+    <button class="obtn" onclick="saveQuit()">TITLE SCREEN</button>
+  </div>
 </div>
 
+<div id="inventory" class="screen">
+  <div class="overlay">
+    <h2>INVENTORY</h2>
+    <div id="armor" style="text-align:center;margin-bottom:12px"></div>
+    <div id="invGrid" class="grid"></div>
+    <div style="text-align:center;margin:12px">Crafting 2×2</div>
+    <div id="craft"></div><div id="craftOut"></div>
+    <button class="obtn" onclick="closeInventory()">CLOSE</button>
+  </div>
+</div>
+
+<div id="chest" class="screen">
+  <div class="overlay">
+    <h2>CHEST</h2>
+    <div id="chestGrid" class="grid"></div>
+    <hr style="margin:15px 0;border-color:#555">
+    <h2>INVENTORY</h2>
+    <div id="chestInv" class="grid"></div>
+    <button class="obtn" onclick="closeChest()">CLOSE</button>
+  </div>
+</div>
 
 <div id="mobile">
-
-    <button class="mButton" id="ml">
-        ◀
-    </button>
-
-    <button class="mButton" id="mr">
-        ▶
-    </button>
-
-    <button class="mButton" id="mjump">
-        ▲
-    </button>
-
+  <button class="mb ml" id="left">◀</button><button class="mb mr" id="right">▶</button><button class="mb mj" id="jump">▲</button>
 </div>
-
 
 <script>
 "use strict";
-
-/* =====================================================
-CANVAS
-===================================================== */
-
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-
-let W=innerWidth;
-let H=innerHeight;
-
-function resize(){
-    W=innerWidth;
-    H=innerHeight;
-    canvas.width=W;
-    canvas.height=H;
-}
-
-resize();
-addEventListener("resize",resize);
-
-
-/* =====================================================
-GAME
-===================================================== */
-
-let running=false;
-let paused=false;
-
-let seed=0;
-
-const TILE=32;
-const CHUNK=16;
-
-const DAY=600000;
-
-let worldTime=0;
-
-let chunks=new Map();
-let mobs=[];
-let particles=[];
-
-let streamQueue=[];
-let streaming=false;
-
-
-/* =====================================================
-BLOCKS
-===================================================== */
-
-const BLOCKS={
-
-    air:{
-        solid:false,
-        color:null
-    },
-
-    grass:{
-        solid:true,
-        color:"#59a83d",
-        top:"#76c34d"
-    },
-
-    dirt:{
-        solid:true,
-        color:"#79502f"
-    },
-
-    stone:{
-        solid:true,
-        color:"#777"
-    },
-
-    deepslate:{
-        solid:true,
-        color:"#45484d"
-    },
-
-    sand:{
-        solid:true,
-        color:"#d8c27a"
-    },
-
-    gravel:{
-        solid:true,
-        color:"#77736c"
-    },
-
-    wood:{
-        solid:true,
-        color:"#80552f"
-    },
-
-    leaves:{
-        solid:true,
-        color:"#3e883d"
-    },
-
-    planks:{
-        solid:true,
-        color:"#ae7540"
-    },
-
-    coal_ore:{
-        solid:true,
-        color:"#606060"
-    },
-
-    iron_ore:{
-        solid:true,
-        color:"#9b9089"
-    },
-
-    gold_ore:{
-        solid:true,
-        color:"#d6b337"
-    },
-
-    diamond_ore:{
-        solid:true,
-        color:"#51d7d3"
-    },
-
-    water:{
-        solid:false,
-        color:"#3989c8"
-    },
-
-    lava:{
-        solid:false,
-        color:"#e45c1c"
-    },
-
-    obsidian:{
-        solid:true,
-        color:"#282039"
-    }
-};
-
-
-/* =====================================================
-ITEMS
-===================================================== */
-
-const items=[
-    "dirt",
-    "stone",
-    "wood",
-    "planks",
-    "sand",
-    "gravel",
-    "coal_ore",
-    "iron_ore",
-    "gold_ore"
-];
-
-let inventory={};
-
-function resetInventory(){
-
-    inventory={};
-
-    for(const id of items)
-        inventory[id]=0;
-
-    inventory.dirt=32;
-    inventory.wood=16;
-    inventory.stone=16;
-}
-
-
-/* =====================================================
-PLAYER
-===================================================== */
-
-const player={
-
-    x:0,
-    y:0,
-
-    width:20,
-    height:64,
-
-    vx:0,
-    vy:0,
-
-    speed:190,
-    jump:470,
-
-    ground:false,
-
-    health:20,
-    hunger:20,
-
-    xp:0,
-    level:0,
-
-    spawnX:0,
-    spawnY:0
-};
-
-let selected=0;
-
-
-/* =====================================================
-CAMERA
-===================================================== */
-
-const camera={
-    x:0,
-    y:0
-};
-
-
-/* =====================================================
-SEEDED RANDOM
-===================================================== */
-
-function rand(x,y=0){
-
-    const n=Math.sin(
-        x*127.1+
-        y*311.7+
-        seed
-    )*43758.5453123;
-
-    return n-Math.floor(n);
-}
-
-
-function noise(x,y=0,scale=50){
-
-    const sx=x/scale;
-    const sy=y/scale;
-
-    const x0=Math.floor(sx);
-    const y0=Math.floor(sy);
-
-    const fx=sx-x0;
-    const fy=sy-y0;
-
-    const a=rand(x0,y0);
-    const b=rand(x0+1,y0);
-    const c=rand(x0,y0+1);
-    const d=rand(x0+1,y0+1);
-
-    const u=fx*fx*(3-2*fx);
-    const v=fy*fy*(3-2*fy);
-
-    return a+
-        (b-a)*u+
-        (c-a)*v+
-        (a-b-c+d)*u*v;
-}
-
-
-/* =====================================================
-BIOMES
-===================================================== */
-
-function getBiome(x){
-
-    const n=noise(x,0,220);
-
-    if(n<.2)
-        return"desert";
-
-    if(n<.42)
-        return"plains";
-
-    if(n<.67)
-        return"forest";
-
-    if(n<.82)
-        return"taiga";
-
-    return"mountains";
-}
-
-
-function getHeight(x){
-
-    const a=noise(x,0,110);
-    const b=noise(x,0,42);
-    const c=noise(x,0,14);
-
-    return Math.floor(
-        55+
-        (a-.5)*26+
-        (b-.5)*12+
-        (c-.5)*4
-    );
-}
-
-
-/* =====================================================
-CHUNK
-===================================================== */
-
-function key(cx,cy){
-    return cx+","+cy;
-}
-
-
-function makeChunk(cx,cy){
-
-    const k=key(cx,cy);
-
-    if(chunks.has(k))
-        return;
-
-    const data=
-        Array.from(
-            {length:CHUNK},
-            ()=>Array(CHUNK).fill("air")
-        );
-
-    for(let lx=0;lx<CHUNK;lx++){
-
-        const wx=cx*CHUNK+lx;
-
-        const surface=getHeight(wx);
-        const biome=getBiome(wx);
-
-        for(let ly=0;ly<CHUNK;ly++){
-
-            const wy=cy*CHUNK+ly;
-
-            let id="air";
-
-            if(wy===0){
-
-                id="obsidian";
-
-            }else if(wy>surface+17){
-
-                id="deepslate";
-
-            }else if(wy>surface+3){
-
-                id="stone";
-
-            }else if(wy>surface){
-
-                id="dirt";
-
-            }else if(wy===surface){
-
-                id=
-                    biome==="desert"
-                    ?"sand"
-                    :"grass";
-            }
-
-            /* cave generation */
-
-            if(
-                wy>15 &&
-                wy<surface-2 &&
-                noise(wx,wy,10)>.72
-            ){
-
-                id="air";
-            }
-
-            /* ore generation */
-
-            if(
-                id==="stone"||
-                id==="deepslate"
-            ){
-
-                const r=rand(
-                    wx*7,
-                    wy*13
-                );
-
-                if(
-                    wy<30 &&
-                    r>.994
-                )
-                    id="diamond_ore";
-
-                else if(
-                    wy<42 &&
-                    r>.985
-                )
-                    id="gold_ore";
-
-                else if(
-                    wy<60 &&
-                    r>.965
-                )
-                    id="iron_ore";
-
-                else if(
-                    r>.91
-                )
-                    id="coal_ore";
-            }
-
-            /* water */
-
-            if(
-                wy>surface &&
-                wy<=57 &&
-                biome!=="mountains"
-            ){
-
-                id="water";
-            }
-
-            data[lx][ly]=id;
-        }
-    }
-
-    makeTrees(
-        data,
-        cx,
-        cy
-    );
-
-    makeStructures(
-        data,
-        cx,
-        cy
-    );
-
-    chunks.set(k,data);
-}
-
-
-/* =====================================================
-TREE
-===================================================== */
-
-function writeLocal(
-    data,
-    cx,
-    cy,
-    wx,
-    wy,
-    id
-){
-
-    const lx=
-        wx-cx*CHUNK;
-
-    const ly=
-        wy-cy*CHUNK;
-
-    if(
-        lx>=0 &&
-        lx<CHUNK &&
-        ly>=0 &&
-        ly<CHUNK
-    ){
-
-        data[lx][ly]=id;
-    }
-}
-
-
-function makeTrees(data,cx,cy){
-
-    for(let lx=0;lx<CHUNK;lx++){
-
-        const wx=cx*CHUNK+lx;
-        const biome=getBiome(wx);
-
-        if(
-            biome!=="forest" &&
-            biome!=="taiga"
-        )
-            continue;
-
-        if(rand(wx,999)<.88)
-            continue;
-
-        const surface=getHeight(wx);
-
-        const h=
-            4+
-            Math.floor(
-                rand(wx,777)*3
-            );
-
-        for(let i=1;i<=h;i++){
-
-            writeLocal(
-                data,
-                cx,
-                cy,
-                wx,
-                surface-i,
-                "wood"
-            );
-        }
-
-        for(
-            let dx=-2;
-            dx<=2;
-            dx++
-        ){
-
-            for(
-                let dy=-2;
-                dy<=1;
-                dy++
-            ){
-
-                if(
-                    Math.abs(dx)+
-                    Math.abs(dy)<=3
-                ){
-
-                    writeLocal(
-                        data,
-                        cx,
-                        cy,
-                        wx+dx,
-                        surface-h+dy,
-                        "leaves"
-                    );
-                }
-            }
-        }
-    }
-}
-
-
-/* =====================================================
-STRUCTURES
-===================================================== */
-
-function makeStructures(data,cx,cy){
-
-    const center=cx*CHUNK;
-
-    /*
-       Villages are deliberately generated
-       deterministically from the seed.
-    */
-
-    for(
-        let wx=center;
-        wx<center+CHUNK;
-        wx++
-    ){
-
-        if(
-            rand(
-                Math.floor(wx/24),
-                5555
-            )>.055
-        )
-            continue;
-
-        const biome=getBiome(wx);
-
-        if(
-            biome!=="plains" &&
-            biome!=="desert"
-        )
-            continue;
-
-        const surface=getHeight(wx);
-
-        makeHouse(
-            data,
-            cx,
-            cy,
-            wx,
-            surface
-        );
-    }
-}
-
-
-function makeHouse(
-    data,
-    cx,
-    cy,
-    x,
-    ground
-){
-
-    /*
-        Simple Minecraft-style village house.
-        7×5 blocks.
-    */
-
-    const width=7;
-    const height=4;
-
-    for(
-        let dx=0;
-        dx<width;
-        dx++
-    ){
-
-        for(
-            let dy=1;
-            dy<=height;
-            dy++
-        ){
-
-            const edge=
-                dx===0||
-                dx===width-1||
-                dy===height;
-
-            if(edge){
-
-                writeLocal(
-                    data,
-                    cx,
-                    cy,
-                    x+dx,
-                    ground-dy,
-                    "planks"
-                );
-            }
-        }
-    }
-
-    /* roof */
-
-    for(
-        let dx=-1;
-        dx<=width;
-        dx++
-    ){
-
-        writeLocal(
-            data,
-            cx,
-            cy,
-            x+dx,
-            ground-height-1,
-            "wood"
-        );
-    }
-
-    /* door */
-
-    writeLocal(
-        data,
-        cx,
-        cy,
-        x+3,
-        ground-1,
-        "air"
-    );
-
-    writeLocal(
-        data,
-        cx,
-        cy,
-        x+3,
-        ground-2,
-        "air"
-    );
-
-    /* windows */
-
-    writeLocal(
-        data,
-        cx,
-        cy,
-        x,
-        ground-2,
-        "air"
-    );
-
-    writeLocal(
-        data,
-        cx,
-        cy,
-        x+width-1,
-        ground-2,
-        "air"
-    );
-}
-
-
-/* =====================================================
-BLOCK ACCESS
-===================================================== */
-
-function getBlock(x,y){
-
-    if(y<0)
-        return"obsidian";
-
-    const cx=Math.floor(x/CHUNK);
-    const cy=Math.floor(y/CHUNK);
-
-    makeChunk(cx,cy);
-
-    const data=chunks.get(
-        key(cx,cy)
-    );
-
-    const lx=
-        ((x%CHUNK)+CHUNK)%CHUNK;
-
-    const ly=
-        ((y%CHUNK)+CHUNK)%CHUNK;
-
-    return data[lx][ly];
-}
-
-
-function setBlock(x,y,id){
-
-    const cx=Math.floor(x/CHUNK);
-    const cy=Math.floor(y/CHUNK);
-
-    makeChunk(cx,cy);
-
-    const data=chunks.get(
-        key(cx,cy)
-    );
-
-    const lx=
-        ((x%CHUNK)+CHUNK)%CHUNK;
-
-    const ly=
-        ((y%CHUNK)+CHUNK)%CHUNK;
-
-    data[lx][ly]=id;
-}
-
-
-/* =====================================================
-SPAWN
-===================================================== */
-
-function findGround(x){
-
-    for(
-        let y=1;
-        y<100;
-        y++
-    ){
-
-        const b=getBlock(x,y);
-
-        if(
-            b==="grass"||
-            b==="sand"
-        )
-            return y;
-    }
-
-    return 60;
-}
-
-
-function spawnPlayer(){
-
-    const x=0;
-    const ground=findGround(x);
-
-    player.x=x*TILE;
-    player.y=(ground-2)*TILE;
-
-    player.spawnX=player.x;
-    player.spawnY=player.y;
-}
-
-
-/* =====================================================
-INPUT
-===================================================== */
-
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+let W=innerWidth,H=innerHeight; canvas.width=W;canvas.height=H;
+addEventListener("resize",()=>{W=innerWidth;H=innerHeight;canvas.width=W;canvas.height=H});
+const TILE=32,CHUNK=16,DAY=600000,SAVE="M2D_V5_SAVE";
+let seed=0,worldTime=0,running=false,paused=false,last=0,selected=0,streaming=false,queue=[],messageTime=0;
+let chunks=new Map(),mobs=[],particles=[],chests=new Map(),openChestKey=null;
 const keys={};
 
-addEventListener(
-    "keydown",
-    e=>{
+const BLOCKS={
+air:{solid:false,c:"#000"},grass:{solid:true,c:"#5da83f",top:"#78c34d"},dirt:{solid:true,c:"#79502f"},
+stone:{solid:true,c:"#777"},deepslate:{solid:true,c:"#44484d"},sand:{solid:true,c:"#d8c27a"},
+gravel:{solid:true,c:"#77736c"},wood:{solid:true,c:"#80552f"},leaves:{solid:true,c:"#3d873c"},
+planks:{solid:true,c:"#ad7541"},coal_ore:{solid:true,c:"#606060"},iron_ore:{solid:true,c:"#9a8d85"},
+gold_ore:{solid:true,c:"#d5b331"},diamond_ore:{solid:true,c:"#4bd5d0"},water:{solid:false,c:"#3989c8"},
+lava:{solid:false,c:"#e45a18"},obsidian:{solid:true,c:"#282039"},chest:{solid:true,c:"#a76a32"}
+};
 
-        keys[e.key.toLowerCase()]=true;
+const ITEMS=[
+"dirt","stone","wood","planks","sand","gravel","coal_ore","iron_ore","gold_ore","diamond_ore",
+"bread","torch","stick","crafting_table","chest","iron_ingot","gold_ingot","diamond"
+];
+let inv={}; for(const id of ITEMS)inv[id]=0;
 
-        if(e.key==="Escape"){
+const player={
+ x:0,y:0,w:20,h:64,vx:0,vy:0,ground:false,
+ health:20,hunger:20,saturation:5,xp:0,level:0,
+ spawnX:0,spawnY:0,armor:{helmet:null,chest:null,legs:null,boots:null},offhand:null
+};
 
-            if(paused)
-                resumeGame();
-            else
-                pauseGame();
-        }
+function resetInv(){for(const id of ITEMS)inv[id]=0}
+function rnd(x,y=0){const n=Math.sin(x*127.1+y*311.7+seed)*43758.5453123;return n-Math.floor(n)}
+function noise(x,y=0,s=50){let sx=x/s,sy=y/s,x0=Math.floor(sx),y0=Math.floor(sy),fx=sx-x0,fy=sy-y0,a=rnd(x0,y0),b=rnd(x0+1,y0),c=rnd(x0,y0+1),d=rnd(x0+1,y0+1),u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function biome(x){let n=noise(x,0,220);return n<.17?"desert":n<.38?"plains":n<.62?"forest":n<.78?"taiga":"mountains"}
+function height(x){return Math.floor(55+(noise(x,0,110)-.5)*26+(noise(x,0,42)-.5)*12+(noise(x,0,14)-.5)*4)}
+function key(cx,cy){return cx+","+cy}
+function localWrite(data,cx,cy,x,y,id){let lx=x-cx*CHUNK,ly=y-cy*CHUNK;if(lx>=0&&lx<CHUNK&&ly>=0&&ly<CHUNK)data[lx][ly]=id}
 
-        if(
-            e.key>="1"&&
-            e.key<="9"
-        ){
-
-            selected=
-                Number(e.key)-1;
-
-            updateHotbar();
-        }
-    }
-);
-
-addEventListener(
-    "keyup",
-    e=>{
-        keys[e.key.toLowerCase()]=false;
-    }
-);
-
-
-/* =====================================================
-MOUSE
-===================================================== */
-
-let mouseX=0;
-let mouseY=0;
-
-canvas.addEventListener(
-    "mousemove",
-    e=>{
-        mouseX=e.clientX;
-        mouseY=e.clientY;
-    }
-);
-
-canvas.addEventListener(
-    "contextmenu",
-    e=>e.preventDefault()
-);
-
-canvas.addEventListener(
-    "mousedown",
-    e=>{
-
-        if(!running||paused)
-            return;
-
-        const wx=Math.floor(
-            (mouseX+camera.x)/TILE
-        );
-
-        const wy=Math.floor(
-            (mouseY+camera.y)/TILE
-        );
-
-        const px=player.x/TILE;
-        const py=player.y/TILE;
-
-        if(
-            Math.hypot(wx-px,wy-py)>6
-        )
-            return;
-
-        if(e.button===0)
-            mine(wx,wy);
-
-        if(e.button===2)
-            place(wx,wy);
-    }
-);
-
-
-/* =====================================================
-COLLISION
-===================================================== */
-
-function solid(id){
-    return BLOCKS[id]?.solid===true;
+function makeTree(data,cx,cy){
+  for(let lx=0;lx<CHUNK;lx++){
+    let x=cx*CHUNK+lx,b=biome(x);
+    if(b!=="forest"&&b!=="taiga"||rnd(x,999)>.11)continue;
+    let s=height(x),h=4+Math.floor(rnd(x,777)*3);
+    for(let i=1;i<=h;i++)localWrite(data,cx,cy,x,s-i,"wood");
+    for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=1;dy++)if(Math.abs(dx)+Math.abs(dy)<=3)localWrite(data,cx,cy,x+dx,s-h+dy,"leaves");
+  }
 }
-
-
-function collides(x,y,w,h){
-
-    const left=Math.floor(x/TILE);
-    const right=Math.floor(
-        (x+w-1)/TILE
-    );
-
-    const top=Math.floor(y/TILE);
-    const bottom=Math.floor(
-        (y+h-1)/TILE
-    );
-
-    for(
-        let yy=top;
-        yy<=bottom;
-        yy++
-    ){
-
-        for(
-            let xx=left;
-            xx<=right;
-            xx++
-        ){
-
-            if(
-                solid(
-                    getBlock(xx,yy)
-                )
-            )
-                return true;
-        }
-    }
-
-    return false;
+function makeHouse(data,cx,cy,x,g){
+  for(let dx=0;dx<7;dx++)for(let dy=1;dy<=4;dy++)if(dx===0||dx===6||dy===4)localWrite(data,cx,cy,x+dx,g-dy,"planks");
+  for(let dx=-1;dx<=7;dx++)localWrite(data,cx,cy,x+dx,g-5,"wood");
+  localWrite(data,cx,cy,x+3,g-1,"air");localWrite(data,cx,cy,x+3,g-2,"air");
+  localWrite(data,cx,cy,x,g-2,"air");localWrite(data,cx,cy,x+6,g-2,"air");
+  localWrite(data,cx,cy,x+1,g-1,"chest");
 }
+function makeStructure(data,cx,cy){
+  let base=cx*CHUNK;
+  for(let x=base;x<base+CHUNK;x++){
+    if(rnd(Math.floor(x/24),5555)>.055)continue;
+    if(!["plains","desert"].includes(biome(x)))continue;
+    makeHouse(data,cx,cy,x,height(x));
+  }
+}
+function makeChunk(cx,cy){
+  let k=key(cx,cy);if(chunks.has(k))return;
+  let data=Array.from({length:CHUNK},()=>Array(CHUNK).fill("air"));
+  for(let lx=0;lx<CHUNK;lx++){
+    let x=cx*CHUNK+lx,s=height(x),b=biome(x);
+    for(let ly=0;ly<CHUNK;ly++){
+      let y=cy*CHUNK+ly,id="air";
+      if(y===0)id="obsidian";
+      else if(y>s+17)id="deepslate";
+      else if(y>s+3)id="stone";
+      else if(y>s)id="dirt";
+      else if(y===s)id=b==="desert"?"sand":"grass";
+      if(y>15&&y<s-2&&noise(x,y,10)>.72)id="air";
+      if(id==="stone"||id==="deepslate"){
+        let r=rnd(x*7,y*13);
+        if(y<30&&r>.994)id="diamond_ore";
+        else if(y<42&&r>.985)id="gold_ore";
+        else if(y<60&&r>.965)id="iron_ore";
+        else if(r>.91)id="coal_ore";
+      }
+      if(y>s&&y<=57&&b!=="mountains")id="water";
+      data[lx][ly]=id;
+    }
+  }
+  makeTree(data,cx,cy);makeStructure(data,cx,cy);chunks.set(k,data);
+}
+function getBlock(x,y){
+  if(y<0)return"obsidian";let cx=Math.floor(x/CHUNK),cy=Math.floor(y/CHUNK);makeChunk(cx,cy);
+  let d=chunks.get(key(cx,cy));return d[((x%CHUNK)+CHUNK)%CHUNK][((y%CHUNK)+CHUNK)%CHUNK];
+}
+function setBlock(x,y,id){
+  let cx=Math.floor(x/CHUNK),cy=Math.floor(y/CHUNK);makeChunk(cx,cy);let d=chunks.get(key(cx,cy));
+  d[((x%CHUNK)+CHUNK)%CHUNK][((y%CHUNK)+CHUNK)%CHUNK]=id;
+}
+function solid(id){return !!BLOCKS[id]?.solid}
+function collide(x,y,w,h){
+  let l=Math.floor(x/TILE),r=Math.floor((x+w-1)/TILE),t=Math.floor(y/TILE),b=Math.floor((y+h-1)/TILE);
+  for(let yy=t;yy<=b;yy++)for(let xx=l;xx<=r;xx++)if(solid(getBlock(xx,yy)))return true;return false;
+}
+function ground(x){for(let y=1;y<100;y++){let b=getBlock(x,y);if(b==="grass"||b==="sand")return y}return 60}
+function spawnPlayer(){let x=0,g=ground(x);player.x=x*TILE;player.y=(g-2)*TILE;player.spawnX=player.x;player.spawnY=player.y}
 
-
-/* =====================================================
-PLAYER UPDATE
-===================================================== */
-
+const camera={x:0,y:0};
 function updatePlayer(dt){
-
-    player.vx=0;
-
-    if(
-        keys["a"]||
-        keys["arrowleft"]
-    )
-        player.vx=-player.speed;
-
-    if(
-        keys["d"]||
-        keys["arrowright"]
-    )
-        player.vx=player.speed;
-
-    if(
-        (
-            keys[" "]||
-            keys["w"]||
-            keys["arrowup"]
-        )&&
-        player.ground
-    ){
-
-        player.vy=-player.jump;
-        player.ground=false;
-    }
-
-    player.vy+=1100*dt;
-
-    let nx=
-        player.x+
-        player.vx*dt;
-
-    if(
-        !collides(
-            nx,
-            player.y,
-            player.width,
-            player.height
-        )
-    )
-        player.x=nx;
-
-    let ny=
-        player.y+
-        player.vy*dt;
-
-    if(
-        !collides(
-            player.x,
-            ny,
-            player.width,
-            player.height
-        )
-    ){
-
-        player.y=ny;
-        player.ground=false;
-
-    }else{
-
-        if(player.vy>0)
-            player.ground=true;
-
-        player.vy=0;
-    }
-
-    if(player.y>4000)
-        damage(20);
+  player.vx=0;
+  if(keys.a||keys.arrowleft)player.vx=-190;
+  if(keys.d||keys.arrowright)player.vx=190;
+  if((keys[" "]||keys.w||keys.arrowup)&&player.ground){player.vy=-470;player.ground=false}
+  player.vy+=1100*dt;
+  let nx=player.x+player.vx*dt;if(!collide(nx,player.y,player.w,player.h))player.x=nx;
+  let ny=player.y+player.vy*dt;
+  if(!collide(player.x,ny,player.w,player.h)){player.y=ny;player.ground=false}
+  else{if(player.vy>0)player.ground=true;player.vy=0}
+  if(player.y>4000)damage(20);
 }
-
-
-/* =====================================================
-MINING
-===================================================== */
-
-function give(id){
-
-    inventory[id]=
-        (inventory[id]||0)+1;
-}
-
-
-function take(id){
-
-    if(
-        (inventory[id]||0)<=0
-    )
-        return false;
-
-    inventory[id]--;
-    return true;
-}
-
+function damage(n){player.health-=n;if(player.health<=0){player.health=0;running=false;document.getElementById("death").style.display="flex"}}
+function give(id,n=1){if(inv[id]!==undefined)inv[id]+=n}
+function take(id,n=1){if((inv[id]||0)<n)return false;inv[id]-=n;return true}
 
 function mine(x,y){
-
-    const id=getBlock(x,y);
-
-    if(
-        id==="air"||
-        id==="water"||
-        id==="lava"
-    )
-        return;
-
-    setBlock(x,y,"air");
-
-    if(
-        id!=="leaves"&&
-        id!=="grass"
-    )
-        give(id);
-
-    particleBurst(
-        x*TILE+16,
-        y*TILE+16,
-        BLOCKS[id].color
-    );
-
-    player.xp++;
-
-    if(player.xp>=10){
-
-        player.xp=0;
-        player.level++;
-
-        showMessage(
-            "Level Up!"
-        );
-    }
-
-    updateHotbar();
+  let id=getBlock(x,y);if(["air","water","lava"].includes(id))return;
+  setBlock(x,y,"air");
+  if(id==="grass")give("dirt");else if(id==="leaves"){}else give(id);
+  if(id==="chest")return;
+  particle(x*TILE+16,y*TILE+16,BLOCKS[id].c);player.xp++;
+  if(player.xp>=10){player.xp=0;player.level++;msg("Level Up!")}
+  hud();
 }
-
-
 function place(x,y){
-
-    if(getBlock(x,y)!=="air")
-        return;
-
-    const id=items[selected];
-
-    if(!take(id))
-        return;
-
-    const bx=x*TILE;
-    const by=y*TILE;
-
-    if(
-        player.x<bx+TILE&&
-        player.x+player.width>bx&&
-        player.y<by+TILE&&
-        player.y+player.height>by
-    ){
-
-        give(id);
-        return;
-    }
-
-    setBlock(x,y,id);
-
-    updateHotbar();
+  if(getBlock(x,y)!=="air")return;
+  let id=ITEMS[selected];
+  if(!["dirt","stone","wood","planks","sand","gravel","torch","chest"].includes(id))return;
+  if(!take(id))return;
+  let bx=x*TILE,by=y*TILE;
+  if(player.x<bx+TILE&&player.x+player.w>bx&&player.y<by+TILE&&player.y+player.h>by){give(id);return}
+  setBlock(x,y,id);hud();
 }
 
+function chestAt(x,y){return getBlock(x,y)==="chest"}
+function lootTable(){
+  let pool=[
+    ["bread",1,4,.65],["stick",2,8,.55],["coal_ore",1,5,.5],
+    ["iron_ingot",1,4,.38],["gold_ingot",1,3,.22],["diamond",1,2,.08],
+    ["torch",2,8,.5],["stone",2,10,.6]
+  ],out=[];
+  for(const [id,a,b,p] of pool)if(Math.random()<p)out.push({id,count:a+Math.floor(Math.random()*(b-a+1))});
+  if(!out.length)out.push({id:"bread",count:1});
+  while(out.length<27)out.push(null);return out.slice(0,27);
+}
+function chestKey(x,y){return x+","+y}
+function openChest(x,y){
+  let k=chestKey(x,y);if(!chests.has(k))chests.set(k,lootTable());
+  openChestKey=k;renderChest();document.getElementById("chest").style.display="flex";paused=true;
+}
+function renderChest(){
+  let arr=chests.get(openChestKey),cg=document.getElementById("chestGrid"),ig=document.getElementById("chestInv");cg.innerHTML="";ig.innerHTML="";
+  arr.forEach((it,i)=>cg.appendChild(itemSlot(it,i,"chest")));
+  ITEMS.slice(0,36).forEach((id,i)=>ig.appendChild(itemSlot({id,count:inv[id]},i,"inv")));
+}
+function itemSlot(it,i,type){
+  let d=document.createElement("div");d.className="invslot";
+  if(it&&it.id){d.innerHTML=`<span style="width:24px;height:24px;background:${BLOCKS[it.id]?.c||"#bbb"};display:block"></span><small>${it.count}</small>`}
+  d.onclick=()=>{if(type==="chest"&&it){give(it.id,it.count);chests.get(openChestKey)[i]=null;renderChest();hud()}};
+  return d;
+}
+function closeChest(){document.getElementById("chest").style.display="none";paused=false;openChestKey=null}
 
-/* =====================================================
-ZOMBIE
-===================================================== */
+function craft2x2(){
+  let c=document.getElementById("craft");c.innerHTML="";
+  for(let i=0;i<4;i++){let d=document.createElement("div");d.className="invslot";d.textContent="";c.appendChild(d)}
+}
+function openInventory(){paused=true;renderInventory();document.getElementById("inventory").style.display="flex"}
+function closeInventory(){document.getElementById("inventory").style.display="none";paused=false}
+function renderInventory(){
+  let g=document.getElementById("invGrid");g.innerHTML="";
+  ITEMS.forEach((id,i)=>g.appendChild(itemSlot({id,count:inv[id]},i,"inv")));
+  document.getElementById("armor").textContent="Armor: Helmet | Chestplate | Leggings | Boots | Offhand";
+  craft2x2();
+}
 
+const mobs=[];
 function spawnZombie(){
-
-    const direction=
-        Math.random()<.5?-1:1;
-
-    const x=
-        Math.floor(
-            player.x/TILE
-        )+
-        direction*
-        (16+
-        Math.floor(
-            Math.random()*25
-        ));
-
-    const ground=findGround(x);
-
-    mobs.push({
-
-        type:"zombie",
-
-        x:x*TILE,
-
-        y:(ground-2)*TILE,
-
-        width:20,
-
-        height:64,
-
-        vx:0,
-
-        vy:0,
-
-        health:20,
-
-        attack:0
-    });
+  let dir=Math.random()<.5?-1:1,x=Math.floor(player.x/TILE)+dir*(16+Math.floor(Math.random()*25)),g=ground(x);
+  mobs.push({type:"zombie",x:x*TILE,y:(g-2)*TILE,w:20,h:64,vy:0,health:20,attack:0});
 }
-
-
 function updateMobs(dt){
-
-    const cycle=
-        (worldTime%DAY)/DAY;
-
-    const night=
-        cycle>.55||
-        cycle<.10;
-
-    if(
-        night&&
-        mobs.length<15&&
-        Math.random()<dt*.08
-    )
-        spawnZombie();
-
-    for(
-        let i=mobs.length-1;
-        i>=0;
-        i--
-    ){
-
-        const m=mobs[i];
-
-        const dx=
-            player.x-m.x;
-
-        m.vx=
-            Math.abs(dx)<700
-            ?Math.sign(dx)*45
-            :0;
-
-        m.vy+=1050*dt;
-
-        const nx=
-            m.x+
-            m.vx*dt;
-
-        if(
-            !collides(
-                nx,
-                m.y,
-                m.width,
-                m.height
-            )
-        )
-            m.x=nx;
-
-        const ny=
-            m.y+
-            m.vy*dt;
-
-        if(
-            !collides(
-                m.x,
-                ny,
-                m.width,
-                m.height
-            )
-        )
-            m.y=ny;
-        else
-            m.vy=0;
-
-        const dist=
-            Math.abs(
-                player.x-m.x
-            );
-
-        m.attack-=dt;
-
-        if(
-            dist<45&&
-            m.attack<=0
-        ){
-
-            damage(2);
-
-            m.attack=1.3;
-        }
-
-        if(m.health<=0){
-
-            mobs.splice(i,1);
-
-            player.xp+=3;
-
-            particleBurst(
-                m.x,
-                m.y,
-                "#4c9945"
-            );
-        }
-    }
+  let cycle=(worldTime%DAY)/DAY,night=cycle>.55||cycle<.10;
+  if(night&&mobs.length<15&&Math.random()<dt*.08)spawnZombie();
+  for(let i=mobs.length-1;i>=0;i--){
+    let m=mobs[i],dx=player.x-m.x;m.vx=Math.abs(dx)<700?Math.sign(dx)*45:0;m.vy+=1050*dt;
+    let nx=m.x+m.vx*dt;if(!collide(nx,m.y,m.w,m.h))m.x=nx;
+    let ny=m.y+m.vy*dt;if(!collide(m.x,ny,m.w,m.h))m.y=ny;else m.vy=0;
+    m.attack-=dt;if(Math.abs(player.x-m.x)<45&&m.attack<=0){damage(2);m.attack=1.3}
+    if(m.health<=0){mobs.splice(i,1);player.xp+=3}
+  }
+}
+function attackAt(mx,my){
+  let x=mx+camera.x,y=my+camera.y;
+  for(const m of mobs)if(x>m.x&&x<m.x+m.w&&y>m.y&&y<m.y+m.h&&Math.hypot(player.x-m.x,player.y-m.y)<95){m.health-=5;particle(m.x,m.y,"#e33");break}
 }
 
-
-/* =====================================================
-COMBAT
-===================================================== */
-
-canvas.addEventListener(
-    "click",
-    ()=>{
-
-        if(!running||paused)
-            return;
-
-        for(
-            const m of mobs
-        ){
-
-            const x=mouseX+camera.x;
-            const y=mouseY+camera.y;
-
-            if(
-                x>m.x&&
-                x<m.x+m.width&&
-                y>m.y&&
-                y<m.y+m.height
-            ){
-
-                const distance=
-                    Math.hypot(
-                        player.x-m.x,
-                        player.y-m.y
-                    );
-
-                if(distance<90){
-
-                    m.health-=5;
-
-                    particleBurst(
-                        m.x,
-                        m.y,
-                        "#dd4444"
-                    );
-
-                    break;
-                }
-            }
-        }
-    }
-);
-
-
-/* =====================================================
-HEALTH
-===================================================== */
-
-function damage(n){
-
-    player.health-=n;
-
-    if(player.health<=0){
-
-        player.health=0;
-
-        running=false;
-
-        document
-            .getElementById("death")
-            .style.display="flex";
-    }
-}
-
-
-/* =====================================================
-PARTICLES
-===================================================== */
-
-function particleBurst(
-    x,y,color
-){
-
-    for(let i=0;i<8;i++){
-
-        particles.push({
-
-            x:x,
-            y:y,
-
-            vx:(Math.random()-.5)*140,
-
-            vy:(Math.random()-.5)*140,
-
-            life:.6,
-
-            color:color
-        });
-    }
-}
-
-
-function updateParticles(dt){
-
-    for(
-        let i=particles.length-1;
-        i>=0;
-        i--
-    ){
-
-        const p=particles[i];
-
-        p.x+=p.vx*dt;
-        p.y+=p.vy*dt;
-
-        p.vy+=300*dt;
-
-        p.life-=dt;
-
-        if(p.life<=0)
-            particles.splice(i,1);
-    }
-}
-
-
-/* =====================================================
-CHUNK STREAM
-===================================================== */
-
-function queueChunks(){
-
-    const pcx=
-        Math.floor(
-            player.x/TILE/CHUNK
-        );
-
-    const pcy=
-        Math.floor(
-            player.y/TILE/CHUNK
-        );
-
-    streamQueue=[];
-
-    const radius=4;
-
-    for(
-        let r=0;
-        r<=radius;
-        r++
-    ){
-
-        for(
-            let dx=-r;
-            dx<=r;
-            dx++
-        ){
-
-            for(
-                let dy=-r;
-                dy<=r;
-                dy++
-            ){
-
-                if(
-                    Math.abs(dx)!==r&&
-                    Math.abs(dy)!==r
-                )
-                    continue;
-
-                const cx=pcx+dx;
-                const cy=pcy+dy;
-
-                if(cy<0||cy>7)
-                    continue;
-
-                if(
-                    !chunks.has(
-                        key(cx,cy)
-                    )
-                ){
-
-                    streamQueue.push([
-                        cx,cy
-                    ]);
-                }
-            }
-        }
-    }
-}
-
-
-function streamOne(){
-
-    if(streamQueue.length===0){
-
-        streaming=false;
-        return;
-    }
-
-    streaming=true;
-
-    const [cx,cy]=
-        streamQueue.shift();
-
-    makeChunk(cx,cy);
-
-    setTimeout(
-        streamOne,
-        0
-    );
-}
-
-
-/* =====================================================
-CAMERA
-===================================================== */
-
-function updateCamera(){
-
-    camera.x=
-        player.x-
-        W/2+
-        player.width/2;
-
-    camera.y=
-        player.y-
-        H/2+
-        player.height/2;
-
-    if(camera.x<0)
-        camera.x=0;
-
-    if(camera.y<0)
-        camera.y=0;
-}
-
-
-/* =====================================================
-RENDER
-===================================================== */
+function particle(x,y,c){for(let i=0;i<7;i++)particles.push({x,y,vx:(Math.random()-.5)*140,vy:(Math.random()-.5)*140,life:.6,c})}
+function updateParticles(dt){for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}}
 
 function drawBlock(id,x,y){
-
-    const b=BLOCKS[id];
-
-    if(!b||!b.color)
-        return;
-
-    const sx=x*TILE-camera.x;
-    const sy=y*TILE-camera.y;
-
-    ctx.fillStyle=b.color;
-
-    ctx.fillRect(
-        sx,
-        sy,
-        TILE,
-        TILE
-    );
-
-    if(id==="grass"){
-
-        ctx.fillStyle=b.top;
-
-        ctx.fillRect(
-            sx,
-            sy,
-            TILE,
-            7
-        );
-    }
-
-    /*
-        Pixel-art texture details.
-    */
-
-    if(
-        id!=="water"&&
-        id!=="lava"
-    ){
-
-        ctx.globalAlpha=.16;
-
-        for(let i=0;i<5;i++){
-
-            const px=
-                sx+
-                rand(
-                    x+i,
-                    y
-                )*28;
-
-            const py=
-                sy+
-                rand(
-                    x,
-                    y+i
-                )*28;
-
-            ctx.fillStyle=
-                "#ffffff";
-
-            ctx.fillRect(
-                px,
-                py,
-                2,
-                2
-            );
-        }
-
-        ctx.globalAlpha=1;
-    }
-
-    ctx.strokeStyle="#0004";
-
-    ctx.strokeRect(
-        sx+.5,
-        sy+.5,
-        TILE-1,
-        TILE-1
-    );
+  let b=BLOCKS[id];if(!b||id==="air")return;let sx=x*TILE-camera.x,sy=y*TILE-camera.y;
+  ctx.fillStyle=b.c;ctx.fillRect(sx,sy,TILE,TILE);
+  if(id==="grass"){ctx.fillStyle=b.top;ctx.fillRect(sx,sy,TILE,7)}
+  if(id==="chest"){ctx.fillStyle="#e3a33c";ctx.fillRect(sx+4,sy+13,24,4);ctx.fillStyle="#333";ctx.fillRect(sx+14,sy+13,4,7)}
+  ctx.strokeStyle="#0004";ctx.strokeRect(sx+.5,sy+.5,TILE-1,TILE-1);
 }
-
-
 function render(){
-
-    const cycle=
-        (worldTime%DAY)/DAY;
-
-    const sun=
-        Math.sin(
-            cycle*Math.PI*2-
-            Math.PI/2
-        );
-
-    const light=
-        Math.max(
-            .08,
-            (sun+1)/2
-        );
-
-    const r=
-        Math.floor(
-            20+110*light
-        );
-
-    const g=
-        Math.floor(
-            30+130*light
-        );
-
-    const b=
-        Math.floor(
-            55+170*light
-        );
-
-    ctx.fillStyle=
-        `rgb(${r},${g},${b})`;
-
-    ctx.fillRect(
-        0,0,W,H
-    );
-
-    const left=
-        Math.floor(
-            camera.x/TILE
-        )-1;
-
-    const right=
-        Math.ceil(
-            (camera.x+W)/TILE
-        )+1;
-
-    const top=
-        Math.floor(
-            camera.y/TILE
-        )-1;
-
-    const bottom=
-        Math.ceil(
-            (camera.y+H)/TILE
-        )+1;
-
-    for(
-        let x=left;
-        x<=right;
-        x++
-    ){
-
-        for(
-            let y=top;
-            y<=bottom;
-            y++
-        ){
-
-            const id=getBlock(x,y);
-
-            if(id!=="air")
-                drawBlock(id,x,y);
-        }
-    }
-
-    /* zombies */
-
-    for(
-        const m of mobs
-    ){
-
-        const x=
-            m.x-camera.x;
-
-        const y=
-            m.y-camera.y;
-
-        /* legs */
-
-        ctx.fillStyle="#305f36";
-
-        ctx.fillRect(
-            x+3,
-            y+35,
-            6,
-            29
-        );
-
-        ctx.fillRect(
-            x+12,
-            y+35,
-            6,
-            29
-        );
-
-        /* body */
-
-        ctx.fillStyle="#4b984c";
-
-        ctx.fillRect(
-            x,
-            y+14,
-            m.width,
-            27
-        );
-
-        /* head */
-
-        ctx.fillStyle="#62a957";
-
-        ctx.fillRect(
-            x+1,
-            y,
-            18,
-            18
-        );
-
-        /* eyes */
-
-        ctx.fillStyle="#111";
-
-        ctx.fillRect(
-            x+4,
-            y+6,
-            3,
-            3
-        );
-
-        ctx.fillRect(
-            x+13,
-            y+6,
-            3,
-            3
-        );
-
-        /* health */
-
-        ctx.fillStyle="#300";
-
-        ctx.fillRect(
-            x,
-            y-7,
-            20,
-            3
-        );
-
-        ctx.fillStyle="#e33";
-
-        ctx.fillRect(
-            x,
-            y-7,
-            20*
-            Math.max(
-                0,
-                m.health/20
-            ),
-            3
-        );
-    }
-
-    /* player */
-
-    const px=
-        player.x-camera.x;
-
-    const py=
-        player.y-camera.y;
-
-    /* legs */
-
-    ctx.fillStyle="#303b80";
-
-    ctx.fillRect(
-        px+2,
-        py+35,
-        7,
-        29
-    );
-
-    ctx.fillRect(
-        px+11,
-        py+35,
-        7,
-        29
-    );
-
-    /* body */
-
-    ctx.fillStyle="#376ac0";
-
-    ctx.fillRect(
-        px,
-        py+13,
-        20,
-        29
-    );
-
-    /* head */
-
-    ctx.fillStyle="#f0b080";
-
-    ctx.fillRect(
-        px+1,
-        py,
-        18,
-        18
-    );
-
-    /* hair */
-
-    ctx.fillStyle="#5b3826";
-
-    ctx.fillRect(
-        px+1,
-        py,
-        18,
-        5
-    );
-
-    /* eyes */
-
-    ctx.fillStyle="#222";
-
-    ctx.fillRect(
-        px+5,
-        py+7,
-        3,
-        3
-    );
-
-    ctx.fillRect(
-        px+13,
-        py+7,
-        3,
-        3
-    );
-
-    /* particles */
-
-    for(
-        const p of particles
-    ){
-
-        ctx.globalAlpha=
-            Math.max(
-                0,
-                p.life*2
-            );
-
-        ctx.fillStyle=p.color;
-
-        ctx.fillRect(
-            p.x-camera.x,
-            p.y-camera.y,
-            4,
-            4
-        );
-    }
-
-    ctx.globalAlpha=1;
-
-    /* night */
-
-    ctx.fillStyle=
-        `rgba(5,8,30,${(1-light)*.58})`;
-
-    ctx.fillRect(
-        0,
-        0,
-        W,
-        H
-    );
+  let cycle=(worldTime%DAY)/DAY,sun=Math.sin(cycle*Math.PI*2-Math.PI/2),light=Math.max(.08,(sun+1)/2);
+  ctx.fillStyle=`rgb(${20+Math.floor(100*light)},${30+Math.floor(120*light)},${55+Math.floor(180*light)})`;ctx.fillRect(0,0,W,H);
+  let l=Math.floor(camera.x/TILE)-1,r=Math.ceil((camera.x+W)/TILE)+1,t=Math.floor(camera.y/TILE)-1,b=Math.ceil((camera.y+H)/TILE)+1;
+  for(let x=l;x<=r;x++)for(let y=t;y<=b;y++){let id=getBlock(x,y);if(id!=="air")drawBlock(id,x,y)}
+  for(const m of mobs){
+    let x=m.x-camera.x,y=m.y-camera.y;
+    ctx.fillStyle="#4b984c";ctx.fillRect(x,y+14,20,27);ctx.fillStyle="#62a957";ctx.fillRect(x+1,y,18,18);
+    ctx.fillStyle="#305f36";ctx.fillRect(x+3,y+35,6,29);ctx.fillRect(x+12,y+35,6,29);ctx.fillStyle="#111";ctx.fillRect(x+4,y+6,3,3);ctx.fillRect(x+13,y+6,3,3);
+  }
+  let px=player.x-camera.x,py=player.y-camera.y;
+  ctx.fillStyle="#303b80";ctx.fillRect(px+2,py+35,7,29);ctx.fillRect(px+11,py+35,7,29);
+  ctx.fillStyle="#376ac0";ctx.fillRect(px,py+13,20,29);ctx.fillStyle="#f0b080";ctx.fillRect(px+1,py,18,18);
+  ctx.fillStyle="#5b3826";ctx.fillRect(px+1,py,18,5);ctx.fillStyle="#222";ctx.fillRect(px+5,py+7,3,3);ctx.fillRect(px+13,py+7,3,3);
+  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.c;ctx.fillRect(p.x-camera.x,p.y-camera.y,4,4)}ctx.globalAlpha=1;
+  ctx.fillStyle=`rgba(5,8,30,${(1-light)*.58})`;ctx.fillRect(0,0,W,H);
 }
-
-
-/* =====================================================
-HUD
-===================================================== */
-
-function updateHUD(){
-
-    const day=
-        Math.floor(
-            worldTime/DAY
-        )+1;
-
-    const minutes=
-        Math.floor(
-            (
-                worldTime%DAY
-            )/60000
-        );
-
-    document.getElementById(
-        "stats"
-    ).innerHTML=
-        `❤️ ${player.health}/20<br>`+
-        `🍖 ${player.hunger}/20<br>`+
-        `⭐ Level ${player.level} `+
-        `XP ${player.xp}/10`;
-
-    document.getElementById(
-        "info"
-    ).innerHTML=
-        `DAY ${day}<br>`+
-        `TIME ${String(minutes).padStart(2,"0")}:00<br>`+
-        `X ${Math.floor(player.x/TILE)} `+
-        `Y ${Math.floor(player.y/TILE)}`;
+function hud(){
+  let day=Math.floor(worldTime/DAY)+1,min=Math.floor((worldTime%DAY)/60000);
+  document.getElementById("stats").innerHTML=`❤️ ${player.health}/20<br>🍖 ${player.hunger}/20<br>⭐ Lv ${player.level} XP ${player.xp}/10`;
+  document.getElementById("info").innerHTML=`DAY ${day}<br>TIME ${String(min).padStart(2,"0")}:00<br>X ${Math.floor(player.x/TILE)} Y ${Math.floor(player.y/TILE)}`;
+  let h=document.getElementById("hotbar");h.innerHTML="";
+  for(let i=0;i<9;i++){let id=ITEMS[i],s=document.createElement("div");s.className="slot"+(i===selected?" sel":"");s.innerHTML=`<span style="width:25px;height:25px;background:${BLOCKS[id]?.c||"#aaa"}"></span><small>${inv[id]}</small>`;h.appendChild(s)}
 }
+function msg(t){document.getElementById("message").textContent=t;messageTime=2}
 
-
-function updateHotbar(){
-
-    const bar=
-        document.getElementById(
-            "hotbar"
-        );
-
-    bar.innerHTML="";
-
-    for(
-        let i=0;
-        i<items.length;
-        i++
-    ){
-
-        const s=
-            document.createElement(
-                "div"
-            );
-
-        s.className=
-            "slot"+
-            (
-                i===selected
-                ?" selected"
-                :""
-            );
-
-        const block=
-            document.createElement(
-                "div"
-            );
-
-        block.style.width="25px";
-        block.style.height="25px";
-        block.style.background=
-            BLOCKS[
-                items[i]
-            ]?.color||
-            "#777";
-
-        s.appendChild(block);
-
-        const count=
-            document.createElement(
-                "span"
-            );
-
-        count.textContent=
-            inventory[
-                items[i]
-            ]||0;
-
-        s.appendChild(count);
-
-        bar.appendChild(s);
-    }
+function queueChunks(){
+  let pcx=Math.floor(player.x/TILE/CHUNK),pcy=Math.floor(player.y/TILE/CHUNK);queue=[];
+  for(let r=0;r<=4;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){
+    if(Math.abs(dx)!==r&&Math.abs(dy)!==r)continue;let cx=pcx+dx,cy=pcy+dy;if(cy<0||cy>7)continue;if(!chunks.has(key(cx,cy)))queue.push([cx,cy]);
+  }
 }
-
-
-/* =====================================================
-TIME
-===================================================== */
-
-function updateTime(dt){
-
-    worldTime+=
-        dt*1000;
-}
-
-
-/* =====================================================
-MESSAGE
-===================================================== */
-
-let messageTime=0;
-
-function showMessage(text){
-
-    document.getElementById(
-        "message"
-    ).textContent=text;
-
-    messageTime=2;
-}
-
-
-/* =====================================================
-PAUSE
-===================================================== */
-
-function pauseGame(){
-
-    if(!running)
-        return;
-
-    paused=true;
-
-    saveGame();
-
-    document.getElementById(
-        "pause"
-    ).style.display="flex";
-}
-
-
-function resumeGame(){
-
-    paused=false;
-
-    document.getElementById(
-        "pause"
-    ).style.display="none";
-}
-
-
-/* =====================================================
-SAVE
-===================================================== */
-
+function streamOne(){if(!queue.length){streaming=false;return}streaming=true;let [x,y]=queue.shift();makeChunk(x,y);setTimeout(streamOne,0)}
+function updateCamera(){camera.x=Math.max(0,player.x-W/2);camera.y=Math.max(0,player.y-H/2)}
+function pauseGame(){if(!running)return;paused=true;saveGame();document.getElementById("pause").style.display="flex"}
+function resume(){paused=false;document.getElementById("pause").style.display="none"}
 function saveGame(){
-
-    if(!seed)
-        return;
-
-    try{
-
-        const data={
-
-            version:4,
-
-            seed:seed,
-
-            chunks:[
-                ...chunks.entries()
-            ],
-
-            player:{
-                x:player.x,
-                y:player.y,
-                health:player.health,
-                hunger:player.hunger,
-                xp:player.xp,
-                level:player.level,
-                spawnX:player.spawnX,
-                spawnY:player.spawnY
-            },
-
-            inventory:inventory,
-
-            selected:selected,
-
-            worldTime:worldTime
-        };
-
-        localStorage.setItem(
-            "MINECRAFT_2D_V4",
-            JSON.stringify(data)
-        );
-
-        showMessage(
-            "World saved!"
-        );
-
-    }catch(error){
-
-        console.error(error);
-
-        showMessage(
-            "SAVE ERROR"
-        );
-    }
+  if(!seed)return;
+  let data={version:5,seed,chunks:[...chunks],chests:[...chests],player,inv,selected,worldTime};
+  try{localStorage.setItem(SAVE,JSON.stringify(data));msg("World saved!")}catch(e){console.error(e);msg("SAVE ERROR")}
 }
-
-
-/* =====================================================
-LOAD
-===================================================== */
-
 function loadWorld(){
-
-    const raw=
-        localStorage.getItem(
-            "MINECRAFT_2D_V4"
-        );
-
-    if(!raw){
-
-        alert(
-            "No saved world found."
-        );
-
-        return;
-    }
-
-    try{
-
-        const data=
-            JSON.parse(raw);
-
-        seed=data.seed;
-
-        chunks=
-            new Map(
-                data.chunks
-            );
-
-        Object.assign(
-            player,
-            data.player
-        );
-
-        inventory=
-            data.inventory;
-
-        selected=
-            data.selected;
-
-        worldTime=
-            data.worldTime;
-
-        mobs=[];
-        particles=[];
-
-        document.getElementById(
-            "title"
-        ).style.display="none";
-
-        startGame();
-
-    }catch(e){
-
-        console.error(e);
-
-        alert(
-            "World data is corrupted."
-        );
-    }
+  let raw=localStorage.getItem(SAVE);if(!raw){alert("No saved world found.");return}
+  try{let d=JSON.parse(raw);seed=d.seed;chunks=new Map(d.chunks);chests=new Map(d.chests||[]);Object.assign(player,d.player);inv=d.inv;selected=d.selected;worldTime=d.worldTime;mobs=[];particles=[];document.getElementById("title").style.display="none";startGame()}catch(e){alert("Save is corrupted.")}
 }
-
-
-/* =====================================================
-DELETE
-===================================================== */
-
-function deleteWorld(){
-
-    if(
-        confirm(
-            "Delete your saved world?"
-        )
-    ){
-
-        localStorage.removeItem(
-            "MINECRAFT_2D_V4"
-        );
-
-        alert(
-            "World deleted."
-        );
-    }
-}
-
-
-/* =====================================================
-NEW WORLD
-===================================================== */
-
+function deleteWorld(){if(confirm("Delete saved world?")){localStorage.removeItem(SAVE);alert("World deleted.")}}
 function newWorld(){
-
-    document.getElementById(
-        "title"
-    ).style.display="none";
-
-    document.getElementById(
-        "loading"
-    ).style.display="flex";
-
-    seed=
-        Math.floor(
-            Math.random()*
-            1000000000
-        );
-
-    chunks.clear();
-    mobs=[];
-    particles=[];
-
-    worldTime=0;
-
-    resetInventory();
-
-    player.health=20;
-    player.hunger=20;
-    player.level=0;
-    player.xp=0;
-
-    let step=0;
-
-    function loadingStep(){
-
-        step++;
-
-        document.getElementById(
-            "loadingFill"
-        ).style.width=
-            (step/5*100)+"%";
-
-        if(step<5){
-
-            document.getElementById(
-                "loadingText"
-            ).textContent=
-                [
-                    "Generating terrain...",
-                    "Generating caves...",
-                    "Generating biomes...",
-                    "Generating structures...",
-                    "Preparing spawn..."
-                ][step-1];
-
-            setTimeout(
-                loadingStep,
-                15
-            );
-
-        }else{
-
-            makeChunk(-1,0);
-            makeChunk(0,0);
-            makeChunk(1,0);
-
-            spawnPlayer();
-
-            document.getElementById(
-                "loadingText"
-            ).textContent=
-                "World ready!";
-
-            setTimeout(
-                ()=>{
-                    document.getElementById(
-                        "loading"
-                    ).style.display="none";
-
-                    startGame();
-                },
-                200
-            );
-        }
-    }
-
-    loadingStep();
+  document.getElementById("title").style.display="none";document.getElementById("loading").style.display="flex";
+  seed=Math.floor(Math.random()*1e9);chunks.clear();chests.clear();mobs.length=0;particles.length=0;worldTime=0;resetInv();
+  player.health=20;player.hunger=20;player.saturation=5;player.level=0;player.xp=0;player.armor={helmet:null,chest:null,legs:null,boots:null};player.offhand=null;
+  let step=0;function s(){step++;document.getElementById("loadFill").style.width=step*20+"%";document.getElementById("loadText").textContent=["Generating terrain...","Generating caves...","Generating biomes...","Generating structures...","Preparing spawn..."][step-1];
+    if(step<5)setTimeout(s,20);else{makeChunk(-1,0);makeChunk(0,0);makeChunk(1,0);spawnPlayer();document.getElementById("loading").style.display="none";startGame()}}
+  s();
 }
-
-
-/* =====================================================
-START
-===================================================== */
-
-let last=performance.now();
-
-function startGame(){
-
-    running=true;
-    paused=false;
-
-    document.getElementById(
-        "pause"
-    ).style.display="none";
-
-    document.getElementById(
-        "death"
-    ).style.display="none";
-
-    last=performance.now();
-
-    requestAnimationFrame(loop);
-}
-
-
-/* =====================================================
-RESPAWN
-===================================================== */
-
-function respawn(){
-
-    player.health=20;
-    player.hunger=20;
-
-    player.x=player.spawnX;
-    player.y=player.spawnY;
-
-    mobs=[];
-
-    document.getElementById(
-        "death"
-    ).style.display="none";
-
-    startGame();
-}
-
-
-/* =====================================================
-SAVE QUIT
-===================================================== */
-
-function saveQuit(){
-
-    saveGame();
-
-    running=false;
-    paused=false;
-
-    document.getElementById(
-        "pause"
-    ).style.display="none";
-
-    document.getElementById(
-        "death"
-    ).style.display="none";
-
-    document.getElementById(
-        "title"
-    ).style.display="flex";
-}
-
-
-/* =====================================================
-GAME LOOP
-===================================================== */
-
+function startGame(){running=true;paused=false;document.getElementById("pause").style.display="none";document.getElementById("death").style.display="none";last=performance.now();requestAnimationFrame(loop)}
+function respawn(){player.health=20;player.hunger=20;player.x=player.spawnX;player.y=player.spawnY;mobs.length=0;document.getElementById("death").style.display="none";startGame()}
+function saveQuit(){saveGame();running=false;paused=false;document.getElementById("pause").style.display="none";document.getElementById("death").style.display="none";document.getElementById("title").style.display="flex"}
 function loop(now){
-
-    if(!running)
-        return;
-
-    let dt=
-        (now-last)/1000;
-
-    last=now;
-
-    if(dt>.08)
-        dt=.08;
-
-    if(!paused){
-
-        updatePlayer(dt);
-
-        updateMobs(dt);
-
-        updateParticles(dt);
-
-        updateTime(dt);
-
-        updateCamera();
-
-        queueChunks();
-
-        if(!streaming)
-            streamOne();
-
-        if(messageTime>0){
-
-            messageTime-=dt;
-
-            if(messageTime<=0){
-
-                document.getElementById(
-                    "message"
-                ).textContent="";
-            }
-        }
-    }
-
-    render();
-
-    updateHUD();
-
-    requestAnimationFrame(loop);
+  if(!running)return;let dt=(now-last)/1000;last=now;if(dt>.08)dt=.08;
+  if(!paused){updatePlayer(dt);updateMobs(dt);updateParticles(dt);worldTime+=dt*1000;updateCamera();queueChunks();if(!streaming)streamOne();if(messageTime>0){messageTime-=dt;if(messageTime<=0)document.getElementById("message").textContent=""}}
+  render();hud();requestAnimationFrame(loop)
 }
 
-
-/* =====================================================
-AUTO SAVE
-===================================================== */
-
-setInterval(
-    ()=>{
-        if(running)
-            saveGame();
-    },
-    30000
-);
-
-addEventListener(
-    "beforeunload",
-    ()=>{
-        if(running)
-            saveGame();
-    }
-);
-
-
-/* =====================================================
-MOBILE
-===================================================== */
-
-function holdButton(
-    id,
-    key
-){
-
-    const el=
-        document.getElementById(id);
-
-    el.addEventListener(
-        "touchstart",
-        e=>{
-            e.preventDefault();
-            keys[key]=true;
-        }
-    );
-
-    el.addEventListener(
-        "touchend",
-        e=>{
-            e.preventDefault();
-            keys[key]=false;
-        }
-    );
-}
-
-holdButton("ml","a");
-holdButton("mr","d");
-holdButton("mjump"," ");
-
-
-/* =====================================================
-INIT
-===================================================== */
-
-resetInventory();
-
-document.getElementById(
-    "title"
-).style.display="flex";
-
+addEventListener("keydown",e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(e.key==="Escape"){if(document.getElementById("chest").style.display==="flex")closeChest();else if(document.getElementById("inventory").style.display==="flex")closeInventory();else paused?resume():pauseGame()}
+  if(e.key.toLowerCase()==="e"&&!paused)openInventory();
+  if(e.key>="1"&&e.key<="9"){selected=+e.key-1;hud()}
+});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+let mx=0,my=0;canvas.onmousemove=e=>{mx=e.clientX;my=e.clientY};
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onmousedown=e=>{
+  if(!running||paused)return;
+  let x=Math.floor((mx+camera.x)/TILE),y=Math.floor((my+camera.y)/TILE);
+  if(Math.hypot(x-player.x/TILE,y-player.y/TILE)>6)return;
+  if(chestAt(x,y)&&e.button===0){openChest(x,y);return}
+  if(e.button===0)mine(x,y);else if(e.button===2)place(x,y);
+};
+canvas.onclick=e=>{if(running&&!paused)attackAt(mx,my)};
+setInterval(()=>{if(running&&!paused)saveGame()},30000);
+addEventListener("beforeunload",()=>{if(running)saveGame()});
+function hold(id,k){let e=document.getElementById(id);e.ontouchstart=x=>{x.preventDefault();keys[k]=true};e.ontouchend=x=>{x.preventDefault();keys[k]=false}}
+hold("left","a");hold("right","d");hold("jump"," ");
 </script>
-
 </body>
 </html>
